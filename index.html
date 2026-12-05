@@ -1335,13 +1335,22 @@ V.preg=()=>{
     ${fromET?`<p class="small" style="margin-top:8px">Έγινε εμβρυομεταφορά στις ${fmt(c.transfer)}; <button type="button" class="btn ghost" data-a="pgfromet" data-v="${fromET}">Υπολογισμός από την εμβρυομεταφορά</button></p>`:''}
     <button class="btn coral" style="margin-top:12px">Ξεκινάμε</button></form></div></div>`}
   const wk=Math.floor(w/7),edd=addDays(g.lmp,280),left=days(today(),edd);
-  {const sub=route().split('/')[1];if(sub){const h=pgTool(sub,w);if(h)return h;}}const tri=wk<14?1:wk<28?2:3;const info=WEEKS.find(x=>wk>=x[0]&&wk<=x[1])||WEEKS[wk<4?0:WEEKS.length-1];
+  {const sub=route().split('/')[1];if(sub){const h=pgTool(sub,w);if(h)return h;}}
+  if(g.editing){const eddNow=addDays(g.lmp,280);return `<div class="row between"><h1 style="margin:0">Αλλαγή ημερομηνιών</h1><button class="btn ghost" data-a="pgedit">Άκυρο</button></div>
+   <p class="muted">Τώρα: τελευταία περίοδος <b>${fmt(g.lmp)}</b>, πιθανή ημερομηνία τοκετού <b>${fmt(eddNow)}</b>, <b>${Math.floor(w/7)}+${w%7}</b> εβδομάδες. Διόρθωσε με έναν από τους τρεις τρόπους:</p>
+   <div class="grid g2">
+    <div class="card"><h2>1. Τελευταία περίοδος</h2><form data-form="pgfix"><input type="hidden" name="m" value="lmp"><label>1η ημέρα τελευταίας περιόδου</label><input type="date" name="lmp" value="${g.lmp}" required><button class="btn coral" style="margin-top:10px">Αποθήκευση</button></form></div>
+    <div class="card"><h2>2. Πιθανή ημερομηνία τοκετού</h2><form data-form="pgfix"><input type="hidden" name="m" value="edd"><label>Πιθανή ημερομηνία τοκετού</label><input type="date" name="edd" value="${eddNow}" required><p class="small muted">Όπως σου την έδωσε ο γιατρός σου.</p><button class="btn coral" style="margin-top:6px">Αποθήκευση</button></form></div>
+    <div class="card"><h2>3. Από υπερηχογράφημα</h2><form data-form="pgfix"><input type="hidden" name="m" value="us"><label>Ημερομηνία υπερήχου</label><input type="date" name="usd" value="${today()}" required><div class="fields two"><div><label>Εβδομάδες</label><input name="usw" inputmode="numeric" required placeholder="12"></div><div><label>Ημέρες</label><input name="usdd" inputmode="numeric" placeholder="3"></div></div><p class="small muted">Γράψε την ηλικία κύησης που σου είπε ο γιατρός στον υπέρηχο (π.χ. 12+3). Συνήθως ο υπέρηχος του 1ου τριμήνου είναι ο πιο ακριβής.</p><button class="btn coral" style="margin-top:6px">Αποθήκευση</button></form></div>
+    ${S.cycle&&S.cycle.transfer?`<div class="card"><h2>4. Από την εμβρυομεταφορά</h2><p class="small">Εμβρυομεταφορά ${fmt(S.cycle.transfer)} (${S.cycle.stage==='3'?'έμβρυο 3ης ημέρας':'βλαστοκύστη'}).</p><button class="btn coral" data-a="pgfromet2">Υπολογισμός από την εμβρυομεταφορά</button></div>`:''}
+   </div>
+   <div class="card" style="margin-top:16px"><h3>Δεν είμαι έγκυος / λάθος καταχώριση</h3><p class="small">Σταματά η παρακολούθηση της εγκυμοσύνης. Οι μετρήσεις σου δεν σβήνονται.</p><button class="btn ghost" data-a="pgstop">✕ Τερματισμός παρακολούθησης εγκυμοσύνης</button></div>`;}const tri=wk<14?1:wk<28?2:3;const info=WEEKS.find(x=>wk>=x[0]&&wk<=x[1])||WEEKS[wk<4?0:WEEKS.length-1];
   const st=cStats(),lv=contrLevel(st,w);const ka=kickActive();const lastK=g.kicks.filter(k=>k.end).slice(-5).reverse();
   const pct=Math.min(100,w/280*100);
   return `<div class="row between"><h1 style="margin:0">Εγκυμοσύνη</h1><button class="btn ghost" data-a="pgedit">Αλλαγή ημερομηνιών</button></div>
   <div class="grid g2" style="margin-top:14px">
    <div class="card pgHero"><span class="pill">${tri}ο τρίμηνο</span><div class="row" style="align-items:flex-end;gap:10px;margin-top:10px"><span class="big pgw">${gaTxt(w)}</span><span>εβδομάδες</span></div>
-    <div class="pbar"><span style="width:${pct}%"></span></div><p style="margin:6px 0 0">Πιθανή ημερομηνία τοκετού: <b>${fmtL(edd)}</b> · ${left>=0?left+' ημέρες ακόμα':'πέρασαν '+(-left)+' ημέρες'}</p></div>
+    <div class="pbar"><span style="width:${pct}%"></span></div><p style="margin:6px 0 0">Πιθανή ημερομηνία τοκετού: <b>${fmtL(edd)}</b> · ${left>=0?left+' ημέρες ακόμα':'πέρασαν '+(-left)+' ημέρες'}</p><button class="btn alt sm" data-a="pgedit" style="margin-top:8px">✎ Διόρθωση ημερομηνιών</button></div>
    <div class="card"><h2>${info[2]}</h2><p>${info[3]}</p><div class="card soft" style="padding:12px"><b class="small">🩺 Εξετάσεις αυτή την περίοδο</b><p class="small" style="margin:4px 0 0">${info[4]}</p></div></div>
   </div>
   ${pgToolsGrid(wk)}
@@ -1856,8 +1865,9 @@ document.addEventListener('click',e=>{
   if(a==='kickstart'){PG().kicks.push({start:Date.now(),count:0});save();render();return}
   if(a==='kick'){const k=kickActive();if(k){k.count++;if(navigator.vibrate)navigator.vibrate(40);if(k.count===10){k.end=Date.now();toast('10 κινήσεις σε '+Math.round((k.end-k.start)/60000)+' λεπτά 💜')}save();render()}return}
   if(a==='kickend'){const k=kickActive();if(k){k.end=Date.now();save();render()}return}
-  if(a==='pgedit'){PG().active=false;save();render();return}
-  if(a==='pgstop'){if(confirm('Να σταματήσει η παρακολούθηση εγκυμοσύνης; Τα δεδομένα δεν θα διαγραφούν.')){PG().active=false;PG().lmp='';save();location.hash='today'}return}
+  if(a==='pgfromet2'){const c=S.cycle,g=PG();if(c.transfer){g.lmp=addDays(c.transfer,-(c.stage==='3'?17:19));g.active=true;g.editing=false;save();render();toast('Υπολογίστηκε από την εμβρυομεταφορά')}return}
+  if(a==='pgedit'){PG().editing=!PG().editing;save();render();window.scrollTo(0,0);return}
+  if(a==='pgstop'){if(confirm('Να σταματήσει η παρακολούθηση εγκυμοσύνης; Τα δεδομένα δεν θα διαγραφούν.')){PG().active=false;PG().lmp='';PG().editing=false;save();location.hash='today';render()}return}
   if(a==='pgfromet'){const f=el.closest('form');f.lmp.value=el.dataset.v;f.edd.value='';toast('Υπολογίστηκε από την εμβρυομεταφορά');return}
   if(a==='injlog'||a==='injpick'){const m=el.closest('.modal');S.inj=S.inj||[];S.inj.push({t:Date.now(),zone:el.dataset.z,med:m?m.dataset.med:''});save();if(m)m.remove();toast('Καταγράφηκε: '+(ZONES.find(z=>z[0]===el.dataset.z)||[])[1]);render();return}
   if(a==='injdel'){S.inj=(S.inj||[]).filter(i=>String(i.t)!==el.dataset.t);save();render();return}
@@ -1933,6 +1943,9 @@ document.addEventListener('submit',e=>{
   if(k==='bottle'){if(+v.ml>0)BB().feeds.push({s:Date.now(),e:Date.now(),type:'bottle',ml:+v.ml})}
   if(k==='pmood'){const a=PHQ.map((_,i)=>+v['p'+i]);BB().mood.push({date:today(),ans:a,d:a[0]+a[1],a:a[2]+a[3]});toast(a[0]+a[1]>=3||a[2]+a[3]>=3?'Αξίζει να μιλήσεις με τον γιατρό ή την ψυχολόγο σου 💜':'Αποθηκεύτηκε')}
   if(k==='lockset'){if(v.p1!==v.p2){toast('Τα PIN δεν ταιριάζουν');return}const salt=uid()+uid();sha(salt+v.p1).then(hh=>{localStorage.setItem(LOCKK,JSON.stringify({salt,hash:hh,len:v.p1.length}));toast('Το κλείδωμα ενεργοποιήθηκε');render()});return}
+  if(k==='pgfix'){const g=PG();let lmp='';if(v.m==='lmp')lmp=v.lmp;if(v.m==='edd'&&v.edd)lmp=addDays(v.edd,-280);if(v.m==='us'){const wk=parseInt(v.usw,10),dd=parseInt(v.usdd||'0',10);if(!v.usd||isNaN(wk)||wk<4||wk>42||dd<0||dd>6){toast('Έλεγξε εβδομάδες (4 έως 42) και ημέρες (0 έως 6)');return}lmp=addDays(v.usd,-(wk*7+dd))}
+    if(!lmp){toast('Συμπλήρωσε την ημερομηνία');return}if(lmp>today()){toast('Η τελευταία περίοδος δεν μπορεί να είναι στο μέλλον');return}const ga=days(lmp,today());if(ga>300){toast('Η ημερομηνία βγάζει πάνω από 42 εβδομάδες. Έλεγξέ την.');return}
+    g.lmp=lmp;g.active=true;g.editing=false;g.dated=v.m;toast('Οι ημερομηνίες ενημερώθηκαν: '+Math.floor(ga/7)+'+'+(ga%7)+' εβδομάδες')}
   if(k==='pgset'){const g=PG();let lmp=v.lmp;if(v.edd)lmp=addDays(v.edd,-280);if(!lmp){toast('Βάλε μία από τις δύο ημερομηνίες');return}g.lmp=lmp;g.active=true;toast('Η παρακολούθηση εγκυμοσύνης ξεκίνησε 💜')}
   if(k==='pstart'){const p=PD();p.len=+v.len||28;p.bleed=+v.bleed||5;p.starts=[v.start];p.ends[v.start]=addDays(v.start,p.bleed-1);selDay=today();toast('Έτοιμο! Δες τι συμβαίνει σήμερα')}
   if(k==='padd'){const p=PD();if(!p.starts.includes(v.start)){p.starts.push(v.start);p.starts.sort()}toast('Προστέθηκε')}
