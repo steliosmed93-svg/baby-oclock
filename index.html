@@ -1191,6 +1191,132 @@ function checkContr(){
   if(lv.lvl==='red'&&Date.now()-(g.alertAt||0)>15*60000){g.alertAt=Date.now();save();contrAlert(st,w,lv)}
 }
 function kickActive(){return PG().kicks.find(k=>!k.end)}
+/* ================= Εργαλεία εγκυμοσύνης ================= */
+const PT_LIST=[
+ ['weeks','🗓','Εβδομάδα προς εβδομάδα','Ποιες εξετάσεις, υπέρηχοι και εμβόλια γίνονται και πότε'],
+ ['ex','🧘‍♀️','Άσκηση στην εγκυμοσύνη','Ασφαλείς ασκήσεις ανά τρίμηνο, ασκήσεις πυελικού εδάφους, ημερολόγιο άσκησης'],
+ ['tips','🥗','Συστάσεις','Διατροφή, τροφές που αποφεύγουμε, καφές, ύπνος, ταξίδια, φάρμακα'],
+ ['weight','⚖️','Βάρος εγκυμοσύνης','Πόσα κιλά είναι φυσιολογικό να πάρεις, με βάση το βάρος σου πριν την εγκυμοσύνη'],
+ ['labour','🚨','Σημάδια τοκετού','Πότε είναι ψεύτικες συσπάσεις, πότε φεύγουμε για το μαιευτήριο'],
+ ['bag','🧳','Βαλίτσα μαιευτηρίου','Λίστα για εσένα, το μωρό και τα χαρτιά'],
+ ['symptoms','💬','Είναι φυσιολογικό;','Συχνά ενοχλήματα της εγκυμοσύνης, τι βοηθά και πότε καλούμε']
+];
+/* Χρονοδιάγραμμα ελέγχων: [από, έως, τίτλος, περιγραφή, κατηγορία] */
+const PG_TL=[
+ [6,10,'Πρώτη επίσκεψη και υπέρηχος','Επιβεβαίωση της εγκυμοσύνης, καρδιακός παλμός, υπολογισμός πιθανής ημερομηνίας τοκετού.','us'],
+ [6,12,'Αιματολογικός έλεγχος 1ου τριμήνου','Ομάδα αίματος και Rhesus, γενική αίματος, σάκχαρο, θυρεοειδής (TSH), ερυθρά, τοξόπλασμα, ηπατίτιδα B και C, HIV, σύφιλη, γενική και καλλιέργεια ούρων. Ο γιατρός σου αποφασίζει τι χρειάζεσαι.','lab'],
+ [10,14,'NIPT (προαιρετικά)','Εξέταση αίματος για χρωμοσωμικές ανωμαλίες, από τη 10η εβδομάδα. Συζήτησέ το με τον γιατρό σου.','lab'],
+ [11,14,'Αυχενική διαφάνεια','Υπέρηχος 11 έως 13+6 εβδομάδων μαζί με εξέταση αίματος (PAPP-A, ελεύθερη β-hCG): έλεγχος για χρωμοσωμικές ανωμαλίες και προεκλαμψία.','us'],
+ [14,18,'Επίσκεψη ρουτίνας','Πίεση, βάρος, ούρα, συζήτηση των αποτελεσμάτων.','visit'],
+ [20,24,'Υπέρηχος β΄ επιπέδου (ανατομικός)','Λεπτομερής έλεγχος της ανατομίας του μωρού, του πλακούντα και συχνά του μήκους του τραχήλου.','us'],
+ [24,28,'Καμπύλη σακχάρου','Δοκιμασία ανοχής γλυκόζης 75 g για διαβήτη κύησης. Επίσης γενική αίματος.','lab'],
+ [27,32,'Εμβόλιο κοκκύτη (Tdap)','Συνιστάται σε κάθε εγκυμοσύνη, ιδανικά 27 έως 32 εβδομάδων, για να προστατευτεί το μωρό τους πρώτους μήνες.','vac'],
+ [28,29,'Anti-D (μόνο αν είσαι Rhesus αρνητική)','Ένεση ανοσοσφαιρίνης στις 28 εβδομάδες, αν σου το πει ο γιατρός.','vac'],
+ [28,40,'Καταμέτρηση κινήσεων','Από τις 28 εβδομάδες μάθε το μοτίβο κινήσεων του μωρού σου. Αν αλλάξει ή μειωθεί, κάλεσε την ίδια μέρα.','home'],
+ [30,34,'Υπέρηχος γ΄ επιπέδου (ανάπτυξης)','Ανάπτυξη του μωρού, αμνιακό υγρό, αιματώσεις (Doppler), θέση του πλακούντα.','us'],
+ [30,40,'Μετρητής συσπάσεων','Αν νιώθεις σφιξίματα, χρησιμοποίησε τη μέτρηση 10 λεπτών στη σελίδα Εγκυμοσύνη.','home'],
+ [32,36,'Εμβόλιο RSV (αν προτείνεται)','Προστατεύει το νεογνό από τον αναπνευστικό συγκυτιακό ιό. Συζήτησέ το με τον γιατρό σου, ανάλογα με την εποχή.','vac'],
+ [35,37,'Καλλιέργεια για στρεπτόκοκκο Β (GBS)','Κολπική και πρωκτική λήψη. Αν είναι θετική, παίρνεις αντιβίωση στον τοκετό.','lab'],
+ [36,41,'Εβδομαδιαίος έλεγχος, καρδιοτοκογράφημα','Θέση του μωρού, πίεση, ΚΤΓ, σχέδιο για τον τοκετό.','visit'],
+ [40,42,'Μετά την πιθανή ημερομηνία','Πιο συχνή παρακολούθηση και συζήτηση για πρόκληση τοκετού.','visit'],
+ [4,42,'Εμβόλιο γρίπης','Σε οποιοδήποτε τρίμηνο, την περίοδο της γρίπης.','vac']
+];
+const PG_TLC={us:['🔍','Υπέρηχος'],lab:['🧪','Εξετάσεις'],vac:['💉','Εμβόλιο'],visit:['🩺','Επίσκεψη'],home:['🏠','Στο σπίτι']};
+const PG_EX={
+ all:[['Περπάτημα','30 λεπτά τις περισσότερες μέρες, με ρυθμό που μπορείς ακόμα να μιλάς.'],['Κολύμβηση, aqua aerobic','Το νερό σηκώνει το βάρος και ξεκουράζει τη μέση.'],['Στατικό ποδήλατο','Ασφαλές, χωρίς κίνδυνο πτώσης.'],['Yoga ή pilates εγκυμοσύνης','Με εκπαιδευτή που ξέρει ότι είσαι έγκυος.'],['Ασκήσεις πυελικού εδάφους (Kegel)','Κάθε μέρα. Δες τον βοηθό από κάτω.']],
+ 1:[['Ελαφριά ενδυνάμωση','Βαράκια ή λάστιχα, 2 φορές την εβδομάδα, χωρίς να κρατάς την αναπνοή.'],['Διατάσεις','Ήπιες, χωρίς να «πιέζεις» τις αρθρώσεις.']],
+ 2:[['Γατούλα (cat–cow)','Στα τέσσερα: καμάρα της πλάτης και χαλάρωση, 10 φορές. Ανακουφίζει τη μέση.'],['Λεκάνη (pelvic tilt) στον τοίχο','Πλάτη στον τοίχο, «κόλλα» τη μέση πίσω και άφησε, 10 φορές.'],['Πλάγιες ανυψώσεις ποδιού','Ξαπλωμένη στο πλάι, σήκωσε αργά το πάνω πόδι, 10 φορές κάθε πλευρά.'],['Κάμψεις στον τοίχο','Χέρια στον τοίχο, λύγισε τους αγκώνες, 10 φορές.']],
+ 3:[['Καθίσματα με στήριξη','Με καρέκλα πίσω σου ή κρατώντας τον πάγκο, 8 έως 10 φορές.'],['Μπάλα γυμναστικής','Κυκλικές κινήσεις της λεκάνης καθισμένη στη μπάλα. Βοηθά και στη θέση του μωρού.'],['Αναπνοές τοκετού','Αργή εισπνοή από τη μύτη σε 4, εκπνοή από το στόμα σε 6. Εξασκήσου κάθε μέρα.'],['Περπάτημα','Συνέχισε όσο νιώθεις άνετα.']]
+};
+const PG_STOP=['Κολπική αιμορραγία','Τακτικές, επώδυνες συσπάσεις','Απώλεια υγρού από τον κόλπο','Δύσπνοια πριν την προσπάθεια','Ζάλη ή λιποθυμία','Πονοκέφαλος','Πόνος στο στήθος','Πόνος ή πρήξιμο στη γάμπα','Μυϊκή αδυναμία που επηρεάζει την ισορροπία','Λιγότερες κινήσεις του μωρού'];
+const PG_BAG={
+ 'Για σένα':['Νυχτικά με κούμπωμα μπροστά (2 έως 3)','Ρόμπα και παντόφλες','Σουτιέν θηλασμού (2)','Επιθέματα στήθους','Εσώρουχα μιας χρήσης ή βαμβακερά','Σερβιέτες λοχείας','Είδη προσωπικής υγιεινής, οδοντόβουρτσα','Λαστιχάκι μαλλιών, χειλοβάλσαμο','Φορτιστής κινητού','Νερό και σνακ','Άνετα ρούχα για την επιστροφή'],
+ 'Για το μωρό':['Φορμάκια (4 έως 6)','Κορμάκια (4 έως 6)','Σκουφάκι και καλτσάκια','Κουβερτούλα','Πάνες νεογνού','Μωρομάντηλα','Ρούχα για την έξοδο','Κάθισμα αυτοκινήτου (για την επιστροφή)'],
+ 'Χαρτιά':['Αστυνομική ταυτότητα','ΑΜΚΑ και ασφαλιστικά στοιχεία','Εξετάσεις και υπέρηχοι της εγκυμοσύνης','Ομάδα αίματος','Καλλιέργεια στρεπτόκοκκου','Σχέδιο τοκετού (αν έχεις)']
+};
+const PG_SYM=[
+ ['Ναυτία και εμετοί','Μικρά, συχνά γεύματα, ξηροί κρακερ το πρωί, τζίντζερ, πολλά υγρά.','Δεν κρατάς υγρά πάνω από 24 ώρες, χάνεις βάρος, λίγα και σκούρα ούρα.'],
+ ['Καούρες','Μικρά γεύματα, όχι ξάπλωμα αμέσως μετά το φαγητό, ψηλό μαξιλάρι.','Πόνος κάτω από τα πλευρά δεξιά μαζί με πονοκέφαλο ή διαταραχές όρασης.'],
+ ['Δυσκοιλιότητα','Νερό, φρούτα, λαχανικά, όσπρια, περπάτημα.','Αίμα στα κόπρανα ή έντονος κοιλιακός πόνος.'],
+ ['Πόνος στη μέση','Σωστή στάση, άσκηση (γατούλα, λεκάνη), ζεστό μπάνιο, μαξιλάρι ανάμεσα στα γόνατα.','Πόνος που έρχεται κύματα, με σφίξιμο στην κοιλιά, ή πυρετός.'],
+ ['Πρήξιμο στα πόδια','Πόδια ψηλά, περπάτημα, κάλτσες διαβαθμισμένης συμπίεσης.','Ξαφνικό πρήξιμο σε πρόσωπο ή χέρια, πονοκέφαλος, πρήξιμο και πόνος σε μία γάμπα.'],
+ ['Κράμπες στις γάμπες','Διατάσεις πριν τον ύπνο, νερό, κίνηση στη διάρκεια της μέρας.','Πόνος, κοκκινίλα ή πρήξιμο που δεν περνά, σε μία γάμπα.'],
+ ['Κολπικές εκκρίσεις','Αυξάνονται φυσιολογικά. Βαμβακερά εσώρουχα.','Δυσοσμία, φαγούρα, αίμα ή νερουλό υγρό που τρέχει συνεχώς.'],
+ ['Συσπάσεις Braxton Hicks','Ακανόνιστα, ανώδυνα σφιξίματα. Ξεκούραση, νερό, αλλαγή θέσης.','Γίνονται τακτικές και πιο έντονες, ή πάνω από 4 την ώρα πριν τις 37 εβδομάδες.'],
+ ['Κούραση','Ύπνος, ξεκούραση, σίδηρος αν σου έχει δοθεί.','Δύσπνοια, ταχυπαλμία ή ζάλη.']
+];
+function pgChk(group,id){const g=PG();g.chk=g.chk||{};return !!(g.chk[group]&&g.chk[group][id])}
+function pgBack(){return `<p style="margin:0 0 6px"><a href="#preg" class="small">‹ Εγκυμοσύνη</a></p>`}
+function pgToolsGrid(wk){return `<div class="card" style="margin-top:16px"><h2>🧰 Εργαλεία εγκυμοσύνης</h2><div class="grid g2" style="gap:10px">${PT_LIST.map(([k,ic,t,d])=>`<a class="item" href="#preg/${k}" style="text-decoration:none;color:inherit;display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px"><span style="font-size:1.6rem">${ic}</span><span><b>${t}</b><br><span class="small muted">${d}</span></span></a>`).join('')}</div></div>`}
+function pgTool(sub,w){
+  const g=PG(),wk=Math.floor(w/7),tri=wk<14?1:wk<28?2:3;
+  if(sub==='weeks'){
+    const L=PG_TL.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    return pgBack()+`<h1>Εβδομάδα προς εβδομάδα</h1><p class="muted">Είσαι <b>${wk}+${w%7}</b> εβδομάδων. Τι γίνεται συνήθως σε κάθε στάδιο. Ο γιατρός σου μπορεί να προσαρμόσει το πρόγραμμα. Σημείωσε με ✓ ό,τι έχεις κάνει.</p>
+    <div class="list">${L.map((x,i)=>{const id='t'+i,done=pgChk('tl',id),now=wk>=x[0]&&wk<=x[1],past=wk>x[1],c=PG_TLC[x[4]];
+      return `<div class="card" style="padding:12px 14px;margin:8px 0;${now?'border:2px solid var(--coral);':''}${past&&!done?'opacity:.75;':''}"><div class="row between" style="align-items:flex-start;gap:10px"><div><span class="pill">${c[0]} ${c[1]}</span> <span class="small muted">${x[0]}${x[1]!==x[0]?'–'+x[1]:''} εβδ.</span>${now?' <span class="pill" style="background:var(--coral);color:#fff">Τώρα</span>':''}<h3 style="margin:6px 0 2px">${x[2]}</h3><p class="small" style="margin:0">${x[3]}</p></div><button class="btn sm ${done?'':'ghost'}" data-a="pgchk" data-g="tl" data-id="${id}">${done?'✓ Έγινε':'Έγινε;'}</button></div></div>`}).join('')}</div>`;}
+  if(sub==='ex'){
+    const log=(g.exlog||[]).filter(x=>x.d>=addDays(today(),-6));const tot=log.reduce((a,x)=>a+(+x.m||0),0);const pct=Math.min(100,tot/150*100);
+    const L=[...PG_EX.all,...PG_EX[tri]];
+    return pgBack()+`<h1>Άσκηση στην εγκυμοσύνη</h1>
+    <div class="grid g2"><div class="card"><h2>Αυτή την εβδομάδα</h2><div class="row" style="align-items:flex-end;gap:8px"><span class="big">${tot}</span><span>από 150 λεπτά</span></div><div class="pbar"><span style="width:${pct}%"></span></div>
+     <p class="small muted">Στόχος: 150 λεπτά μέτριας άσκησης την εβδομάδα (π.χ. 30 λεπτά, 5 μέρες), αν δεν σου έχει πει διαφορετικά ο γιατρός σου. «Μέτρια» σημαίνει ότι μπορείς να μιλάς αλλά όχι να τραγουδάς.</p>
+     <form data-form="exlog" class="fields two"><div><label>Τι έκανες</label><select name="t">${['Περπάτημα','Κολύμβηση','Yoga / pilates','Ποδήλατο','Ενδυνάμωση','Άλλο'].map(o=>`<option>${o}</option>`).join('')}</select></div><div><label>Λεπτά</label><input name="m" inputmode="numeric" required placeholder="30"></div><div><button class="btn sm">+ Καταγραφή</button></div></form>
+     ${log.length?`<div class="list small" style="margin-top:8px">${log.slice().reverse().map(x=>`<div class="item"><span>${fmt(x.d)} · ${esc(x.t)}</span><b>${esc(x.m)}′</b></div>`).join('')}</div>`:''}</div>
+     <div class="card"><h2>Πυελικό έδαφος (Kegel)</h2><p class="small">Σφίξε τους μύες σαν να κρατάς τα ούρα, κράτα 5 δευτερόλεπτα, χαλάρωσε 5. Δέκα επαναλήψεις, 3 φορές τη μέρα. Μην κρατάς την αναπνοή.</p>
+      <div id="kegel" style="text-align:center;margin:10px 0"><div id="kgCirc" style="width:130px;height:130px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:var(--soft,#f3eefc);font-weight:700;transition:transform 1s">Έτοιμη;</div><p class="small" id="kgTxt" style="margin:8px 0">10 επαναλήψεις</p><button class="btn coral" data-a="kegel">▶ Ξεκίνα</button></div></div></div>
+    <div class="card" style="margin-top:16px"><h2>Ασκήσεις για το ${tri}ο τρίμηνο</h2><div class="list">${L.map(([t,d])=>`<div class="item" style="display:block"><b>${t}</b><br><span class="small">${d}</span></div>`).join('')}</div>
+     ${tri>1?'<p class="small muted">Μετά το 1ο τρίμηνο απόφυγε να μένεις πολύ ώρα ανάσκελα: κάνε τις ασκήσεις στο πλάι, καθιστή ή στα τέσσερα.</p>':''}</div>
+    <div class="grid g2" style="margin-top:16px"><div class="alert"><h3>Σταμάτα και κάλεσε τον γιατρό αν έχεις</h3><ul class="small">${PG_STOP.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+     <div class="card"><h3>Απόφυγε</h3><ul class="small"><li>Αθλήματα επαφής και πτώσεων (ποδόσφαιρο, μπάσκετ, ιππασία, σκι)</li><li>Καταδύσεις με φιάλη</li><li>Άσκηση σε μεγάλη ζέστη ή «hot yoga»</li><li>Άρσεις μεγάλου βάρους με κράτημα της αναπνοής</li></ul><p class="small"><b>Ρώτα πρώτα τον γιατρό σου</b> αν έχεις προδρομικό πλακούντα, βραχύ τράχηλο, προεκλαμψία, κίνδυνο πρόωρου τοκετού, πολύδυμη κύηση ή αναιμία.</p></div></div>`;}
+  if(sub==='tips'){
+    const sec=(t,L)=>`<div class="card"><h2>${t}</h2><ul class="small">${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+    return pgBack()+`<h1>Συστάσεις για την εγκυμοσύνη</h1><div class="grid g2">
+    ${sec('🥗 Διατροφή',['Ποικιλία: λαχανικά, φρούτα, όσπρια, ολικής άλεσης, γαλακτοκομικά, κρέας ή ψάρι.','Φυλλικό οξύ 400 μg κάθε μέρα, τουλάχιστον μέχρι τη 12η εβδομάδα (ή όση δόση σου έδωσε ο γιατρός).','Ιώδιο και βιταμίνη D: ρώτα τον γιατρό σου για συμπλήρωμα. Σίδηρος μόνο αν σου τον γράψει.','Ψάρι 2 φορές την εβδομάδα, από ψάρια με λίγο υδράργυρο (σολομός, σαρδέλα, γαύρος, μπακαλιάρος).','Δεν «τρώμε για δύο»: στο 2ο και 3ο τρίμηνο χρειάζεσαι περίπου 300 θερμίδες παραπάνω τη μέρα.'])}
+    ${sec('🚫 Τρόφιμα που αποφεύγουμε',['Ωμό ή μισοψημένο κρέας, ωμά αυγά (μαγιονέζα σπιτική, τιραμισού).','Ωμό ψάρι και θαλασσινά (σούσι, στρείδια).','Μη παστεριωμένο γάλα και τυριά από αυτό.','Αλλαντικά, εκτός αν ζεσταθούν μέχρι να αχνίζουν. Πατέ.','Ψάρια με πολύ υδράργυρο: ξιφίας, καρχαρίας, μεγάλος τόνος.','Πλένε καλά φρούτα και λαχανικά, και τα χέρια μετά από κηπουρική ή το κουτί της γάτας.'])}
+    ${sec('☕ Καφές, αλκοόλ, κάπνισμα',['Καφεΐνη έως 200 mg τη μέρα: περίπου 2 φλιτζάνια φίλτρου ή 1 διπλός εσπρέσο. Μέτρα και τσάι, κόλα, σοκολάτα.','Αλκοόλ: καθόλου. Δεν υπάρχει ασφαλής ποσότητα.','Κάπνισμα και ηλεκτρονικό τσιγάρο: καθόλου. Ζήτα βοήθεια για διακοπή.'])}
+    ${sec('😴 Ύπνος και καθημερινότητα',['Από τις 28 εβδομάδες κοιμήσου στο πλάι (όποιο πλευρό θέλεις), όχι ανάσκελα.','Μαξιλάρι εγκυμοσύνης ανάμεσα στα γόνατα και κάτω από την κοιλιά.','Η σεξουαλική επαφή είναι συνήθως ασφαλής, εκτός αν σου πει διαφορετικά ο γιατρός (π.χ. αιμορραγία, προδρομικός πλακούντας).','Βάψιμο μαλλιών: προτίμησε μετά το 1ο τρίμηνο, σε αεριζόμενο χώρο.'])}
+    ${sec('✈️ Ταξίδια',['Η πιο άνετη περίοδος είναι το 2ο τρίμηνο.','Οι αεροπορικές συνήθως δέχονται έως τις 36 εβδομάδες (32 σε δίδυμα). Πάρε βεβαίωση από τον γιατρό μετά τις 28.','Σε ταξίδια πάνω από 4 ώρες: περπάτα, πίνε νερό, φόρεσε κάλτσες συμπίεσης.','Ζώνη ασφαλείας: κάτω από την κοιλιά, πάνω στους γοφούς, και ο ιμάντας ανάμεσα στο στήθος.'])}
+    ${sec('💊 Φάρμακα',['Για πόνο ή πυρετό: παρακεταμόλη, στη μικρότερη δόση που χρειάζεται.','Απόφυγε αντιφλεγμονώδη (ιβουπροφαίνη, ασπιρίνη για πόνο) εκτός αν σου τα δώσει ο γιατρός, ιδίως μετά τις 20 εβδομάδες.','Μη σταματάς χρόνια φάρμακα χωρίς να ρωτήσεις.','Φυτικά σκευάσματα και συμπληρώματα: ρώτα πρώτα.'])}
+    </div><p class="small muted" style="margin-top:12px">Γενικές πληροφορίες. Ο γιατρός σου ξέρει το ιστορικό σου και μπορεί να σου πει κάτι διαφορετικό.</p>`;}
+  if(sub==='weight'){
+    const h=+String(g.h||'').replace(',','.'),w0=+String(g.w0||'').replace(',','.');const bmi=h&&w0?w0/((h/100)**2):null;
+    const R=bmi==null?null:bmi<18.5?[12.5,18,'λιποβαρές']:bmi<25?[11.5,16,'φυσιολογικό']:bmi<30?[7,11.5,'υπέρβαρο']:[5,9,'παχυσαρκία'];
+    const V2=(g.vitals||[]).filter(v=>v.w).slice().sort((a,b)=>a.date.localeCompare(b.date));const lw=V2.length?+String(V2[V2.length-1].w).replace(',','.'):null;
+    const f1=wk<=13?Math.min(2,wk/13*2):2;const lo=R?(wk<=13?f1*0.5:1+(R[0]-1)*(Math.min(w,280)-91)/(280-91)):null,hi=R?(wk<=13?f1:2+(R[1]-2)*(Math.min(w,280)-91)/(280-91)):null;
+    const gain=lw&&w0?lw-w0:null;const st=gain==null||!R?'':gain<lo-1?'λιγότερο':gain>hi+1?'περισσότερο':'μέσα στα όρια';
+    return pgBack()+`<h1>Βάρος εγκυμοσύνης</h1><div class="grid g2"><div class="card"><h2>Τα στοιχεία σου</h2>
+     <form data-form="pgw0" class="fields two"><div><label>Ύψος (cm)</label><input name="h" inputmode="decimal" value="${esc(g.h||'')}" required></div><div><label>Βάρος πριν την εγκυμοσύνη (kg)</label><input name="w0" inputmode="decimal" value="${esc(g.w0||'')}" required></div><div><button class="btn sm">Αποθήκευση</button></div></form>
+     ${bmi?`<p>ΔΜΣ πριν την εγκυμοσύνη: <b>${bmi.toFixed(1)}</b> (${R[2]})</p><p>Συνιστώμενη συνολική αύξηση: <b>${R[0]} έως ${R[1]} kg</b> μέχρι τον τοκετό.</p>`:'<p class="muted small">Συμπλήρωσε ύψος και βάρος για να δεις τον στόχο σου.</p>'}</div>
+     <div class="card"><h2>Πού είσαι τώρα</h2>${bmi?`<p>Στις <b>${wk}</b> εβδομάδες, αναμενόμενη αύξηση περίπου <b>${lo.toFixed(1)} έως ${hi.toFixed(1)} kg</b>.</p>${gain!=null?`<p>Τελευταία μέτρηση: <b>${lw} kg</b>, δηλαδή <b>${gain>=0?'+':''}${gain.toFixed(1)} kg</b>: ${st==='μέσα στα όρια'?'<b style="color:var(--teal)">μέσα στα όρια</b> 💜':`<b>${st} από το αναμενόμενο</b>. Συζήτησέ το με τον γιατρό σου.`}</p>`:'<p class="small muted">Πρόσθεσε το βάρος σου στις «Μετρήσεις» της σελίδας Εγκυμοσύνη.</p>'}`:'<p class="muted small">Πρώτα συμπλήρωσε τα στοιχεία σου.</p>'}
+     <p class="small muted">Όρια κατά IOM (Institute of Medicine) για μονήρη κύηση. Στο 1ο τρίμηνο η αύξηση είναι μικρή (0,5 έως 2 kg).</p></div></div>`;}
+  if(sub==='labour'){
+    return pgBack()+`<h1>Σημάδια τοκετού</h1><div class="grid g2">
+    <div class="card"><h2>Ψεύτικες συσπάσεις (Braxton Hicks)</h2><ul class="small"><li>Ακανόνιστες, δεν πυκνώνουν</li><li>Συνήθως ανώδυνες, σαν σφίξιμο της κοιλιάς</li><li>Περνούν με ξεκούραση, νερό ή αλλαγή θέσης</li></ul></div>
+    <div class="card"><h2>Αληθινές συσπάσεις</h2><ul class="small"><li>Τακτικές, γίνονται όλο και πιο πυκνές</li><li>Όλο και πιο δυνατές και μεγαλύτερες</li><li>Δεν περνούν με ξεκούραση</li><li>Ο πόνος μπορεί να ξεκινά από τη μέση και να έρχεται μπροστά</li></ul></div>
+    <div class="card"><h2>Πότε φεύγουμε για το μαιευτήριο</h2><ul class="small"><li><b>Κανόνας 5-1-1</b> (πρώτο μωρό): συσπάσεις κάθε 5 λεπτά, που κρατούν 1 λεπτό, για 1 ώρα. Αν δεν είναι το πρώτο, συνήθως νωρίτερα, όπως σου πει ο γιατρός.</li><li>Αν σπάσουν τα νερά: σημείωσε την ώρα, το χρώμα (διαυγές, πράσινο, καφέ, με αίμα) και κάλεσε.</li><li>Λίγο ροζ ή καφετί βλέννα («βύσμα») είναι συχνή τις τελευταίες μέρες και δεν σημαίνει απαραίτητα τοκετό.</li></ul><a class="btn sm" href="#preg">⏱ Μέτρηση συσπάσεων</a></div>
+    <div class="alert"><h3>Κάλεσε αμέσως</h3><ul class="small"><li>Τακτικές συσπάσεις πριν τις 37 εβδομάδες</li><li>Αιμορραγία σαν περίοδος ή περισσότερη</li><li>Πράσινα ή καφέ νερά</li><li>Λιγότερες κινήσεις του μωρού</li><li>Συνεχής, έντονος πόνος στην κοιλιά</li><li>Πονοκέφαλος, θόλωση όρασης, πρήξιμο στο πρόσωπο</li><li>Πυρετός</li></ul>${S.clinic.phone?`<a class="btn danger sm" href="tel:${esc(S.clinic.phone)}">📞 Κλήση γυναικολόγου</a> `:''}<a class="btn alt sm" href="tel:166">🚑 ΕΚΑΒ 166</a></div></div>`;}
+  if(sub==='bag'){
+    let tot=0,dn=0;const html=Object.entries(PG_BAG).map(([grp,L])=>`<div class="card"><h2>${grp}</h2><div class="list">${L.map((x,i)=>{const id=grp+'|'+i,d=pgChk('bag',id);tot++;if(d)dn++;return `<button class="item" data-a="pgchk" data-g="bag" data-id="${esc(id)}" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;cursor:pointer;display:flex;gap:10px;font:inherit;color:inherit"><span style="font-size:1.1rem">${d?'☑':'☐'}</span><span style="${d?'text-decoration:line-through;opacity:.6':''}">${x}</span></button>`}).join('')}</div></div>`).join('');
+    return pgBack()+`<h1>Βαλίτσα μαιευτηρίου</h1><p>${dn} από ${tot} έτοιμα. <span class="muted small">Καλό είναι να είναι έτοιμη από τις 36 εβδομάδες. Ρώτα και το μαιευτήριο τι παρέχει.</span></p><div class="grid g2">${html}</div>`;}
+  if(sub==='symptoms'){
+    return pgBack()+`<h1>Είναι φυσιολογικό;</h1><p class="muted">Συχνά ενοχλήματα της εγκυμοσύνης: τι βοηθά, και πότε πρέπει να καλέσεις.</p><div class="list">${PG_SYM.map(([t,h,r])=>`<details class="card" style="padding:10px 14px;margin:8px 0"><summary style="cursor:pointer"><b>${t}</b></summary><p class="small" style="margin:8px 0 4px"><b>Τι βοηθά:</b> ${h}</p><p class="small" style="margin:0;color:var(--red)"><b>Κάλεσε αν:</b> ${r}</p></details>`).join('')}</div>`;}
+  return '';
+}
+/* Μέτρηση συσπάσεων 10 λεπτών */
+function csActive(){const g=PG();return (g.cs||[]).find(x=>!x.e)}
+function csCount(x){const g=PG(),end=x.e||x.s+600000;return g.contr.filter(c=>c.s>=x.s&&c.s<=end).length}
+function csFinish(){const g=PG(),x=csActive();if(!x)return;x.e=Math.min(Date.now(),x.s+600000);x.n=csCount(x);save();if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  toast('Μέτρηση 10 λεπτών: '+x.n+' '+(x.n===1?'σύσπαση':'συσπάσεις'));render();checkContr()}
+function csCard(wk){const g=PG(),x=csActive(),L=(g.cs||[]).filter(s=>s.e).slice(-6).reverse();
+  return `<div class="card soft" style="padding:12px;margin:10px 0;${wk>=30?'border:2px solid var(--coral)':''}"><b>⏱ Μέτρηση 10 λεπτών</b>${wk>=30?' <span class="pill">συνιστάται από τις 30 εβδ.</span>':''}
+   ${x?`<div style="text-align:center;margin:8px 0"><div class="big" id="cstimer">10:00</div><p class="small" style="margin:4px 0">Συσπάσεις μέχρι τώρα: <b id="csn">${csCount(x)}</b>. Πάτα «Ξεκίνησε σύσπαση» σε κάθε σύσπαση.</p><button class="btn ghost sm" data-a="cs10">Τέλος μέτρησης</button></div>`
+   :`<p class="small" style="margin:6px 0">Ξεκίνα τη μέτρηση όταν νιώθεις σφιξίματα. Για 10 λεπτά καταγράφεις κάθε σύσπαση με το μεγάλο κουμπί, και στο τέλος βλέπεις πόσες ήταν.</p><button class="btn coral sm" data-a="cs10">▶ Έναρξη μέτρησης 10 λεπτών</button>`}
+   ${L.length?`<div class="list small" style="margin-top:8px">${L.map(s=>`<div class="item"><span>${fmt(ymd(new Date(s.s)))} ${new Date(s.s).toTimeString().slice(0,5)}</span><b class="${s.n>=5?'redt':''}">${s.n} σε 10′</b></div>`).join('')}</div>`:''}</div>`}
+let kgT=null;
+function kegelRun(btn){clearInterval(kgT);let rep=0,ph=0,t=5;const c=$('#kgCirc'),tx=$('#kgTxt');if(!c)return;btn.textContent='■ Σταμάτα';btn.dataset.run='1';
+  const step=()=>{if(!$('#kgCirc')){clearInterval(kgT);return}if(t===5){c.textContent=ph===0?'Σφίξε':'Χαλάρωσε';c.style.transform=ph===0?'scale(.8)':'scale(1)';}tx.textContent=`Επανάληψη ${rep+1} από 10 · ${t}″`;t--;if(t===0){t=5;if(ph===1){rep++;if(rep>=10){clearInterval(kgT);c.textContent='Μπράβο! 💜';c.style.transform='scale(1)';tx.textContent='10 επαναλήψεις';btn.textContent='▶ Ξανά';btn.dataset.run='';if(navigator.vibrate)navigator.vibrate(200);return}}ph=1-ph;if(navigator.vibrate)navigator.vibrate(30)}};step();kgT=setInterval(step,1000)}
+
 V.preg=()=>{
   const g=PG(),w=gaDays();
   if(!g.active||!g.lmp){const c=S.cycle;const fromET=c.transfer?addDays(c.transfer,-(c.stage==='3'?17:19)):'';const s=pStats();const fromLMP=s.st.length?s.st[s.st.length-1]:'';
@@ -1198,7 +1324,8 @@ V.preg=()=>{
     <div class="card"><form data-form="pgset"><label>1η ημέρα τελευταίας περιόδου</label><input type="date" name="lmp" value="${fromLMP}"><p class="small muted" style="text-align:center;margin:6px 0">ή</p><label>Πιθανή ημερομηνία τοκετού</label><input type="date" name="edd">
     ${fromET?`<p class="small" style="margin-top:8px">Έγινε εμβρυομεταφορά στις ${fmt(c.transfer)}; <button type="button" class="btn ghost" data-a="pgfromet" data-v="${fromET}">Υπολογισμός από την εμβρυομεταφορά</button></p>`:''}
     <button class="btn coral" style="margin-top:12px">Ξεκινάμε</button></form></div></div>`}
-  const wk=Math.floor(w/7),edd=addDays(g.lmp,280),left=days(today(),edd);const tri=wk<14?1:wk<28?2:3;const info=WEEKS.find(x=>wk>=x[0]&&wk<=x[1])||WEEKS[wk<4?0:WEEKS.length-1];
+  const wk=Math.floor(w/7),edd=addDays(g.lmp,280),left=days(today(),edd);
+  {const sub=route().split('/')[1];if(sub){const h=pgTool(sub,w);if(h)return h;}}const tri=wk<14?1:wk<28?2:3;const info=WEEKS.find(x=>wk>=x[0]&&wk<=x[1])||WEEKS[wk<4?0:WEEKS.length-1];
   const st=cStats(),lv=contrLevel(st,w);const ka=kickActive();const lastK=g.kicks.filter(k=>k.end).slice(-5).reverse();
   const pct=Math.min(100,w/280*100);
   return `<div class="row between"><h1 style="margin:0">Εγκυμοσύνη</h1><button class="btn ghost" data-a="pgedit">Αλλαγή ημερομηνιών</button></div>
@@ -1207,11 +1334,13 @@ V.preg=()=>{
     <div class="pbar"><span style="width:${pct}%"></span></div><p style="margin:6px 0 0">Πιθανή ημερομηνία τοκετού: <b>${fmtL(edd)}</b> · ${left>=0?left+' ημέρες ακόμα':'πέρασαν '+(-left)+' ημέρες'}</p></div>
    <div class="card"><h2>${info[2]}</h2><p>${info[3]}</p><div class="card soft" style="padding:12px"><b class="small">🩺 Εξετάσεις αυτή την περίοδο</b><p class="small" style="margin:4px 0 0">${info[4]}</p></div></div>
   </div>
+  ${pgToolsGrid(wk)}
   ${pregVitals()}
   <div class="grid g2" style="margin-top:16px">
    <div class="card contrCard"><h2>⏱ Μετρητής συσπάσεων</h2>
     ${wk<20?`<p class="muted">Ο μετρητής ενεργοποιείται από τις 20 εβδομάδες. Αν πριν από αυτό έχεις πόνο ή συσπάσεις με αιμορραγία, κάλεσε τον γιατρό σου.</p>`:`
     <div class="cstatus ${lv.lvl}"><b>${lv.t}</b><span class="small">${lv.x}</span></div>
+    ${csCard(wk)}
     <button class="cbtn ${st.active?'on':''}" data-a="contr">${st.active?`<span>Τέλος σύσπασης</span><b id="ctimer">0:00</b>`:`<span>Ξεκίνησε<br>σύσπαση</span>`}</button>
     <div class="statrow"><div class="stat2"><b class="${st.n10>=5?'redt':''}">${st.n10}</b><span>στα τελευταία 10 λεπτά</span></div><div class="stat2"><b>${st.n60}</b><span>την τελευταία ώρα</span></div><div class="stat2"><b>${st.ivl?mmss(st.ivl):'-'}</b><span>μέσο διάστημα</span><span class="small muted">διάρκεια ${st.dur||'-'}″</span></div></div>
     <div class="list" style="margin-top:10px;max-height:220px;overflow:auto">${st.C.slice().reverse().slice(0,12).map((c,i,a)=>{const d=new Date(c.s);const prev=a[i+1];return `<div class="item small"><span><b>${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}</b> ${c.e?'· διάρκεια '+Math.round((c.e-c.s)/1000)+'″':'· σε εξέλιξη'}</span><span class="muted">${prev?'κάθε '+mmss((c.s-prev.s)/1000):''}</span></div>`}).join('')||'<p class="small muted">Πάτα το κουμπί στην αρχή κάθε σύσπασης και ξανά όταν τελειώνει.</p>'}</div>
@@ -1229,7 +1358,7 @@ V.preg=()=>{
   <p class="small muted" style="margin-top:14px"><a class="btn coral sm" href="#baby">👶 Γέννησα!</a> <button class="btn ghost" data-a="pgstop">Τερματισμός παρακολούθησης εγκυμοσύνης</button></p>`;
 };
 function pregMini(){const g=PG(),w=gaDays();if(!g.active||w==null)return '';return `<div class="card pMini" style="border-left:6px solid var(--lilac)"><span class="small muted">🤰 Εγκυμοσύνη</span><div class="row" style="gap:8px"><b class="big pgw" style="font-size:2rem">${gaTxt(w)}</b><span>εβδομάδες</span></div><p class="small">Τοκετός: ${fmt(addDays(g.lmp,280))}</p><a class="btn sm alt" href="#preg">${w>=140?'Μετρητής συσπάσεων →':'Η εβδομάδα σου →'}</a></div>`}
-function startTickers(){clearInterval(contrTick);contrTick=setInterval(()=>{const fe=$('#ftimer'),fa=S.baby&&S.baby.feeds.find(f=>!f.e&&f.type==='breast');if(fe&&fa)fe.textContent=mmss((Date.now()-fa.s)/1000);const st=cStats();const el=$('#ctimer');if(el&&st.active)el.textContent=mmss((Date.now()-st.active.s)/1000);const k=$('#ktimer'),ka=kickActive();if(k&&ka){const mins=Math.floor((Date.now()-ka.start)/60000);k.textContent=mins+' λεπτά';if(mins>=120&&ka.count<10&&!ka.warned){ka.warned=1;save();alert('Πέρασαν 2 ώρες με λιγότερες από 10 κινήσεις. Κάλεσε σήμερα τον γιατρό ή το μαιευτήριο.')}}},500)}
+function startTickers(){clearInterval(contrTick);contrTick=setInterval(()=>{const fe=$('#ftimer'),fa=S.baby&&S.baby.feeds.find(f=>!f.e&&f.type==='breast');if(fe&&fa)fe.textContent=mmss((Date.now()-fa.s)/1000);{const x=csActive();if(x){const left=x.s+600000-Date.now();const ce=$('#cstimer');if(left<=0)csFinish();else if(ce){ce.textContent=mmss(left/1000);const cn=$('#csn');if(cn)cn.textContent=csCount(x)}}}const st=cStats();const el=$('#ctimer');if(el&&st.active)el.textContent=mmss((Date.now()-st.active.s)/1000);const k=$('#ktimer'),ka=kickActive();if(k&&ka){const mins=Math.floor((Date.now()-ka.start)/60000);k.textContent=mins+' λεπτά';if(mins>=120&&ka.count<10&&!ka.warned){ka.warned=1;save();alert('Πέρασαν 2 ώρες με λιγότερες από 10 κινήσεις. Κάλεσε σήμερα τον γιατρό ή το μαιευτήριο.')}}},500)}
 
 /* =====================================================================
    ΕΠΕΚΤΑΣΕΙΣ: γιατρός, αρχεία, τρόπος ζωής, ευεξία, ψυχολόγος,
@@ -1257,7 +1386,7 @@ function shareSummary(){
     body:(()=>{const D=BD().days,o={};Object.keys(D).filter(d=>d>=addDays(t,-30)).forEach(d=>{const x=Object.assign({},D[d]);x.rec=recoveryOf(d);x.strain=strainOf(d);o[d]=x});return o})(),
     cycle:S.cycle,meds:S.meds,scans:S.scans.slice(-30),logs,lab:S.lab||null,
     period:{starts:P.starts.slice(-12),ends:P.ends,days:pdays,avgLen:ps.L,avgBleed:ps.B},
-    preg:g.active?{lmp:g.lmp,vitals:(g.vitals||[]).slice(-40),contr:g.contr.filter(c=>c.s>Date.now()-864e5),kicks:g.kicks.slice(-10)}:null,
+    preg:g.active?{lmp:g.lmp,vitals:(g.vitals||[]).slice(-40),contr:g.contr.filter(c=>c.s>Date.now()-864e5),kicks:g.kicks.slice(-10),cs:(g.cs||[]).filter(x=>x.e).slice(-20),h:g.h||'',w0:g.w0||''}:null,
     files:(S.files||[]).map(f=>({title:f.title,cat:f.cat,date:f.date,cycle:f.cycle}))};
 }
 let shareT=null;
@@ -1702,6 +1831,9 @@ document.addEventListener('click',e=>{
     if(a==='ppads')L.pads=Math.max(0,(L.pads||0)+(+el.dataset.v));
     if(a==='parr'){const arr=L[el.dataset.f]=L[el.dataset.f]||[];const i=arr.indexOf(el.dataset.v);i<0?arr.push(el.dataset.v):arr.splice(i,1)}
     save();render();return}
+  if(a==='pgchk'){const g=PG();g.chk=g.chk||{};const G=g.chk[el.dataset.g]=g.chk[el.dataset.g]||{};G[el.dataset.id]=!G[el.dataset.id];save();render();return}
+  if(a==='cs10'){const g=PG();g.cs=g.cs||[];if(csActive())csFinish();else{g.cs.push({s:Date.now()});g.cs=g.cs.slice(-40);save();render()}return}
+  if(a==='kegel'){if(el.dataset.run){clearInterval(kgT);el.dataset.run='';el.textContent='▶ Ξεκίνα';const c=$('#kgCirc');if(c){c.textContent='Έτοιμη;';c.style.transform='scale(1)'}}else kegelRun(el);return}
   if(a==='contr'){const g=PG(),st=cStats();if(st.active)st.active.e=Date.now();else{g.contr.push({s:Date.now()});g.contr=g.contr.filter(c=>c.s>Date.now()-48*3600000)}save();render();checkContr();return}
   if(a==='closeAlert'){document.querySelector('.modal.calert')?.remove();if(el.getAttribute('href'))location.hash=el.getAttribute('href');return}
   if(a==='cclear'){if(confirm('Διαγραφή όλων των καταγεγραμμένων συσπάσεων;')){PG().contr=[];save();render()}return}
@@ -1777,6 +1909,8 @@ document.addEventListener('submit',e=>{
   if(k==='pjoin'){partnerJoin(v.code);return}
   if(k==='fileadd'){const file=f.f.files[0];if(!file)return;const st=$('#fstat');st.textContent='Επεξεργασία…';compressFile(file).then(async data=>{const meta={id:uid(),title:v.title||'',cat:v.cat,date:v.date||today(),cycle:v.cycle||curCycleLabel(),type:file.type==='application/pdf'?'pdf':'img',synced:false};await IDB.put({id:meta.id,data});S.files=S.files||[];S.files.push(meta);save();if(await fileUp(meta,data)){meta.synced=true;save()}toast('Αποθηκεύτηκε');render()}).catch(()=>{st.textContent='Το αρχείο είναι πολύ μεγάλο ή δεν υποστηρίζεται (PDF έως 700 KB).'});return}
   if(k==='wb'){const ans=[];const sc={};WB.forEach(([d,qs],di)=>{const a=qs.map((_,qi)=>+v['q'+di+'_'+qi]);ans.push(...a);sc[d]=Math.round(a.reduce((x,y)=>x+y,0)/a.length*25)});const total=Math.round(Object.values(sc).reduce((x,y)=>x+y,0)/4);S.coach.wb=S.coach.wb||[];S.coach.wb.push({date:today(),ans,sc,total});toast('Αποθηκεύτηκε')}
+  if(k==='exlog'){const g=PG();g.exlog=g.exlog||[];g.exlog.push({d:today(),t:v.t,m:v.m});g.exlog=g.exlog.filter(x=>x.d>=addDays(today(),-60));toast('Καταγράφηκε 💪')}
+  if(k==='pgw0'){const g=PG();g.h=v.h;g.w0=v.w0;toast('Αποθηκεύτηκε')}
   if(k==='psybook'){S.clinic.psyEmail=v.email||S.clinic.psyEmail;save();const body='Καλησπέρα σας,\n\nθα ήθελα να κλείσω ραντεβού.\n\nΕίδος: '+v.who+'\nΤρόπος: '+v.mode+'\nΠροτιμώμενες ημέρες: '+(v.days||'-')+'\nΠροτιμώμενη ώρα: '+(v.hours||'-')+(v.note?'\n\n'+v.note:'')+'\n\n'+(S.profile.name||'')+(S.profile.phone?'\nΤηλ.: '+S.profile.phone:'')+'\n\n(μέσω της εφαρμογής Baby O’Clock)';mailGo(v.email||'','Αίτημα ραντεβού'+(S.profile.name?': '+S.profile.name:''),body);return}
   if(k==='vital'){const g=PG();g.vitals=g.vitals||[];if(!v.w&&!v.sys&&!v.glu){toast('Συμπλήρωσε τουλάχιστον μία μέτρηση');return}g.vitals.push({id:uid(),...v});const fl=vitFlag(v);toast(fl.length?'Αποθηκεύτηκε: δες την ειδοποίηση':'Αποθηκεύτηκε');if(fl.some(x=>x[0]==='red'))notify('⚠️ Μέτρηση εκτός ορίων',fl[0][1])}
   if(k==='babyset'){const b=BB();b.born=v.born;b.name=v.name||'';toast('Συγχαρητήρια! 💜')}
