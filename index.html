@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Baby O’Clock · Ο βοηθός σου στην εξωσωματική</title>
+<title>Baby O’Clock · Εξωσωματική και εγκυμοσύνη</title>
 <meta name="description" content="Εφαρμογή για γυναίκες σε κύκλο εξωσωματικής: φάρμακα και υπενθυμίσεις, ραντεβού, ημερολόγιο συμπτωμάτων, υπερηχογραφήματα, γνώση και ψυχολογική στήριξη. Τα δεδομένα μένουν μόνο στη συσκευή σου.">
 <meta name="theme-color" content="#2f7f7a">
 <link rel="manifest" href="manifest.webmanifest">
@@ -32,6 +32,7 @@ p{margin:.3em 0 .8em}
 .muted{color:var(--muted)} .small{font-size:.88rem}
 header.top{position:sticky;top:0;z-index:20;background:rgba(251,246,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px 18px}
+.modeSw{display:flex;background:var(--soft,#f3eefc);border-radius:999px;padding:3px;gap:2px;flex:none}.modeSw a{padding:6px 12px;border-radius:999px;font-size:.88rem;font-weight:600;text-decoration:none;color:var(--muted,#666);white-space:nowrap}.modeSw a.on{background:var(--coral,#e9775a);color:#fff}@media(max-width:560px){.brand span{display:none}.modeSw a{padding:6px 9px;font-size:.8rem}.topin{gap:8px;padding:10px 12px}.acct .gbtn span{display:none}}
 .brand{white-space:nowrap;display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:var(--ink);font-size:1.05rem}
 .brand img{width:34px;height:34px}
 .deskNav{display:none;margin-left:auto;gap:2px;flex-wrap:nowrap}
@@ -240,6 +241,7 @@ details.ex summary{font-weight:600}
 <body>
 <header class="top"><div class="topin">
   <a class="brand" href="#today"><img src="icon.svg" alt=""><span>Baby O’Clock</span></a>
+  <div class="modeSw" id="modeSw"></div>
   <nav class="deskNav" id="deskNav"></nav>
   <div class="acct" id="acct"></div>
 </div></header>
@@ -337,6 +339,8 @@ const I={
  more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>'
 };
 const TABS=[['today','Σήμερα'],['period','Περίοδος'],['cycle','Θεραπεία'],['meds','Φάρμακα'],['coach','Psy Coach'],['more','Άλλα']];
+const TABS_P=[['preg','Εγκυμοσύνη'],['preg/contr','Συσπάσεις'],['preg/weeks','Εβδομάδες'],['preg/ex','Άσκηση'],['coach','Psy Coach'],['more','Άλλα']];
+const DESK_P=[['preg','Εγκυμοσύνη'],['preg/contr','Συσπάσεις & κινήσεις'],['preg/weeks','Εβδομάδα προς εβδομάδα'],['preg/ex','Άσκηση'],['preg/tips','Συστάσεις'],['coach','Psy Coach'],['more','Άλλα']];
 const DESK=[['today','Σήμερα'],['period','Περίοδος'],['cycle','Θεραπεία'],['meds','Φάρμακα'],['coach','Psy Coach'],['diary','Ημερολόγιο'],['body','Σώμα'],['more','Άλλα']];
 
 /* ---------- Cycle logic ---------- */
@@ -365,7 +369,13 @@ const TYPE={inj:'💉 Ένεση',pill:'💊 Χάπι',vag:'🌸 Κολπικό'
 /* ---------- Render helpers ---------- */
 const $=s=>document.querySelector(s);
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+function appMode(){if(S.mode)return S.mode;return S.preg&&S.preg.active?'preg':'ivf'}
 function nav(){
+  const ms=$('#modeSw');if(ms){const m=appMode();ms.innerHTML=`<a href="#" data-a="mode" data-v="ivf" class="${m==='ivf'?'on':''}">🧪 Εξωσωματική</a><a href="#" data-a="mode" data-v="preg" class="${m==='preg'?'on':''}">🤰 Εγκυμοσύνη</a>`;}
+  if(appMode()==='preg'){const full=route(),r0=full.split('/')[0];const ic={preg:I.preg,'preg/contr':I.today,'preg/weeks':I.diary,'preg/ex':I.coach,coach:I.coach,more:I.more};
+    const on=k=>k===full||(k==='preg'&&r0==='preg'&&!TABS_P.some(t=>t[0]===full))||(k==='more'&&r0!=='preg'&&r0!=='coach');
+    $('#tabbar').innerHTML=TABS_P.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${ic[k]||I.preg}<span>${l}</span></a>`).join('');
+    $('#deskNav').innerHTML=DESK_P.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}</a>`).join('');return;}
   const r=route().split('/')[0];
   const moreSet=['more','scans','learn','questions','clinic','settings','inject','report','diary','period','preg','care','files','lifestyle','wellbeing','psybook','after','negative','baby','privacy','terms','embryo','partner','body'];
   const PGA=S.preg&&S.preg.active,sw=a=>a.map(x=>x[0]==='period'&&PGA?['preg','Εγκυμοσύνη']:x);
@@ -1831,6 +1841,7 @@ document.addEventListener('click',e=>{
     if(a==='ppads')L.pads=Math.max(0,(L.pads||0)+(+el.dataset.v));
     if(a==='parr'){const arr=L[el.dataset.f]=L[el.dataset.f]||[];const i=arr.indexOf(el.dataset.v);i<0?arr.push(el.dataset.v):arr.splice(i,1)}
     save();render();return}
+  if(a==='mode'){e.preventDefault();S.mode=el.dataset.v;save();location.hash=S.mode==='preg'?'preg':'today';render();window.scrollTo(0,0);return}
   if(a==='xdel'){const arr=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);if(Array.isArray(arr)){const i=arr.findIndex(x=>x&&String(x[el.dataset.k])===el.dataset.v);if(i>=0&&confirm('Να διαγραφεί;')){arr.splice(i,1);save();render();toast('Διαγράφηκε')}}return}
   if(a==='labdelc'){const L=LAB(),r=labCur();if(r&&confirm('Να διαγραφεί η ωοληψία '+fmt(r.opu)+' με όλα τα έμβρυα και τις ενημερώσεις της;')){L.recs=L.recs.filter(x=>x.id!==r.id);L.cur=L.recs.length?L.recs[L.recs.length-1].id:null;save();render()}return}
   if(a==='labupdel'){const r=labCur();if(r&&r.updates&&confirm('Να διαγραφεί η ενημέρωση;')){r.updates.splice(+el.dataset.i,1);save();render()}return}
@@ -2191,7 +2202,7 @@ async function hkFlush(){if(HK_FLUSHING)return;HK_FLUSHING=true;try{const q=hkQu
   else if(q.length){if(hkApply(q)){save();render()}localStorage.removeItem('boc.hkq')}
  }catch(e){console.warn('hk',e)}HK_FLUSHING=false}
 /* ---------- Router ---------- */
-function render(){const r=route().split('/')[0];const fn=V[r]||V.today;if(r!=='coach')clearTimeout(breathTimer);$('#app').innerHTML=fn();nav();if(r==='preg'||r==='baby')startTickers();else clearInterval(contrTick);if(r==='files')hydrateThumbs();if(r==='body')bleLive()}
+function render(){let r=route().split('/')[0];if(appMode()==='preg'&&(r==='today'||r==='')){r='preg'}const fn=V[r]||V.today;if(r!=='coach')clearTimeout(breathTimer);$('#app').innerHTML=fn();nav();if(r==='preg'||r==='baby')startTickers();else clearInterval(contrTick);if(route()==='preg/contr'){setTimeout(()=>{const c=document.querySelector('.contrCard');if(c)c.scrollIntoView({block:'start'});window.scrollBy(0,-70)},30)}if(r==='files')hydrateThumbs();if(r==='body')bleLive()}
 window.addEventListener('hashchange',()=>{hkIngest();render();scrollTo(0,0)});
 if(!hkIngest()&&hkQueue().length)setTimeout(()=>{if(typeof firebase==='undefined')hkFlush()},8000);
 applyTheme();render();onboard();acct();fbInit();showLock();
