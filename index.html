@@ -2015,6 +2015,11 @@ function bleSave(){const d=today(),B=BD(),o=B.days[d]=B.days[d]||{};const h=rmss
 function mailFrom(){return (USER&&USER.email)||''}
 function mailIsG(){return !!(USER&&((USER.providerData||[]).some(p=>p&&p.providerId==='google.com')||/@(gmail|googlemail)\.com$/i.test(USER.email||'')))}
 function mailGo(to,sub,body){const fr=mailFrom();
+  const mob=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),andr=/Android/i.test(navigator.userAgent);
+  if(mailIsG()&&mob){const g='googlegmail://co?to='+encodeURIComponent(to||'')+'&subject='+encodeURIComponent(sub||'')+'&body='+encodeURIComponent(body||'');let left=false;const vis=()=>{if(document.hidden)left=true};document.addEventListener('visibilitychange',vis);location.href=g;
+    setTimeout(()=>{document.removeEventListener('visibilitychange',vis);if(!left){location.href='mailto:'+encodeURIComponent(to||'')+'?subject='+encodeURIComponent(sub||'')+'&body='+encodeURIComponent(body||'');toast('Δεν βρέθηκε το Gmail. Άνοιξε το Mail: στο «Από» διάλεξε το '+fr+' και πάτα «Αποστολή».')}},1600);
+    toast('Άνοιξε το Gmail. Πάνω, στο «Από», έλεγξε ότι είναι το '+fr+' και πάτα «Αποστολή».');return}
+  if(mailIsG()&&andr){location.href='mailto:'+encodeURIComponent(to||'')+'?subject='+encodeURIComponent(sub||'')+'&body='+encodeURIComponent(body||'');toast('Διάλεξε Gmail και στο «Από» το '+fr+'. Μετά πάτα «Αποστολή».');return}
   if(mailIsG()){const u='https://mail.google.com/mail/u/'+encodeURIComponent(fr)+'/?view=cm&fs=1&to='+encodeURIComponent(to||'')+'&su='+encodeURIComponent(sub||'')+'&body='+encodeURIComponent(body||'');const w=window.open(u,'_blank');if(w){toast('Άνοιξε το Gmail του '+fr+'. Πάτα «Αποστολή» για να φύγει.');return}}
   location.href='mailto:'+encodeURIComponent(to||'')+'?subject='+encodeURIComponent(sub||'')+'&body='+encodeURIComponent(body||'');
   toast(fr?'Άνοιξε η εφαρμογή email του κινητού. Στο «Από» διάλεξε το '+fr+' και πάτα «Αποστολή».':'Άνοιξε η εφαρμογή email σου. Πάτα «Αποστολή» για να φύγει.')}
