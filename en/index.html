@@ -554,7 +554,7 @@ V.diary=()=>{
     <label>Mood</label><div class="moods">${MOODS.map((m,i)=>`<button type="button" class="${L.mood===i+1?'on':''}" data-a="mood" data-v="${i+1}" data-d="${d}">${m}</button>`).join('')}</div>
     <label>Common and usually harmless</label><div class="chips">${SYMPTOMS.map(([k,l])=>`<button type="button" class="chip ${(L.symptoms||[]).includes(k)?'on':''}" data-a="sym" data-k="${k}" data-d="${d}">${l}</button>`).join('')}</div>
     <label>Need urgent contact with the clinic</label><div class="chips">${REDFLAGS.map(([k,l])=>`<button type="button" class="chip flag ${(L.flags||[]).includes(k)?'on':''}" data-a="flag" data-k="${k}" data-d="${d}">${l}</button>`).join('')}</div>
-    <form data-form="log" data-d="${d}">
+    ${S.logs[d]?`<div class="row" style="justify-content:flex-end;margin:-4px 0 6px"><button class="btn ghost sm" data-a="kdel" data-p="logs" data-v="${d}">✕ Delete this day’s entry</button></div>`:''}<form data-form="log" data-d="${d}">
      <div class="fields two"><div><label>Weight (kg)</label><input name="weight" inputmode="decimal" value="${esc(L.weight)}" placeholder="e.g. 62.4"></div></div>
      <label>Notes</label><textarea name="notes" placeholder="Anything you want to remember or tell your doctor">${esc(L.notes)}</textarea>
      <button class="btn" style="margin-top:10px">Save</button>
@@ -562,7 +562,7 @@ V.diary=()=>{
    </div>
    <div class="card">
     <h2>Recent days</h2>
-    ${recent.length?`<table><tr><th>Day</th><th></th><th>Notes</th></tr>${recent.map(k=>{const l=S.logs[k];return `<tr><td><a href="#diary/${k}">${fmt(k)}</a></td><td>${l.mood?MOODS[l.mood-1]:''}${(l.flags||[]).length?' ⚠️':''}</td><td class="small">${[...(l.symptoms||[]).map(s=>(SYMPTOMS.find(x=>x[0]===s)||[])[1]),...(l.flags||[]).map(s=>(REDFLAGS.find(x=>x[0]===s)||[])[1])].filter(Boolean).join(', ')}${l.weight?' · '+esc(l.weight)+' kg':''}</td></tr>`}).join('')}</table>`:'<p class="muted">No entries yet.</p>'}
+    ${recent.length?`<table><tr><th>Day</th><th></th><th>Notes</th><th></th></tr>${recent.map(k=>{const l=S.logs[k];return `<tr><td><a href="#diary/${k}">${fmt(k)}</a></td><td>${l.mood?MOODS[l.mood-1]:''}${(l.flags||[]).length?' ⚠️':''}</td><td class="small">${[...(l.symptoms||[]).map(s=>(SYMPTOMS.find(x=>x[0]===s)||[])[1]),...(l.flags||[]).map(s=>(REDFLAGS.find(x=>x[0]===s)||[])[1])].filter(Boolean).join(', ')}${l.weight?' · '+esc(l.weight)+' kg':''}</td><td><button class="btn ghost sm" data-a="kdel" data-p="logs" data-v="${k}" title="Delete" aria-label="Delete" style="padding:2px 8px">✕</button></td></tr>`}).join('')}</table>`:'<p class="muted">No entries yet.</p>'}
     <a class="btn alt sm" href="#scans" style="margin-top:12px">🔍 Ultrasounds</a>
    </div>
   </div>`;
@@ -718,7 +718,7 @@ function recordForm(){return `<form data-form="record"><div class="fields two">
   <div><label>More balanced thought</label><input name="alt" placeholder="e.g. They often call late in the afternoon"></div>
   <div><label>How do I feel now? (0 to 100)</label><input name="after" placeholder="e.g. Anxiety 50"></div></div>
   <button class="btn sm" style="margin-top:10px">Save</button></form>
-  ${S.coach.records.length?`<div style="overflow:auto;margin-top:10px"><table><tr><th>Day</th><th>What happened</th><th>Thought</th><th>Before</th><th>New thought</th><th>After</th></tr>${S.coach.records.slice().reverse().slice(0,8).map(r=>`<tr><td>${fmt(r.date)}</td><td>${esc(r.sit)}</td><td>${esc(r.thought)}</td><td>${esc(r.feel)}</td><td>${esc(r.alt)}</td><td>${esc(r.after)}</td></tr>`).join('')}</table></div>`:''}`}
+  ${S.coach.records.length?`<div style="overflow:auto;margin-top:10px"><table><tr><th>Day</th><th>What happened</th><th>Thought</th><th>Before</th><th>New thought</th><th>After</th><th></th></tr>${S.coach.records.slice().reverse().slice(0,8).map(r=>`<tr><td>${fmt(r.date)}</td><td>${esc(r.sit)}</td><td>${esc(r.thought)}</td><td>${esc(r.feel)}</td><td>${esc(r.alt)}</td><td>${esc(r.after)}</td><td><button class="btn ghost sm" data-a="xdel" data-p="coach.records" data-k="id" data-v="${r.id}" title="Delete" aria-label="Delete" style="padding:2px 8px">✕</button></td></tr>`).join('')}</table></div>`:''}`}
 function stressAdvice(v){
   if(v==null)return '';
   if(v<=3)return '<p>A good day to take care of your relationship: try “Three things I appreciate about you”.</p>';
@@ -1138,7 +1138,7 @@ function periodLogCard(sel,lg){
   const heavy=lg.soak||lg.clots==='big'||(lg.pads||0)>=8;
   const curDays=cs?[...Array(10)].map((_,i)=>addDays(cs,i)).filter(d=>d<=today()):[];
   const perLen=curDays.filter(d=>(p.days[d]||{}).flow>0).length;
-  return `<div class="card"><h2>Record: ${fmt(sel)}</h2>
+  return `<div class="card"><h2 class="row between" style="margin-bottom:6px"><span>Record: ${fmt(sel)}</span>${PD().days[sel]?`<button class="btn ghost sm" data-a="kdel" data-p="period.days" data-v="${sel}" title="Delete this day’s entry">✕</button>`:''}</h2>
    <label>How do you feel?</label><div class="moods">${MOODS.map((m,i)=>`<button type="button" class="${lg.mood===i+1?'on':''}" data-a="pmood" data-v="${i+1}">${m}</button>`).join('')}</div>
    <div class="chips" style="margin-top:8px">${FEELS.map(([k,l])=>`<button type="button" class="chip ${(lg.feels||[]).includes(k)?'on':''}" data-a="parr" data-f="feels" data-v="${k}">${l}</button>`).join('')}</div>
    <label>Blood flow</label><div class="chips">${FLOW.map((f,i)=>`<button type="button" class="chip ${(lg.flow||0)===i?'on':''}" data-a="pflow" data-v="${i}">${i?'🩸'.repeat(Math.min(i,3))+' ':''}${f}</button>`).join('')}</div>
@@ -1634,6 +1634,7 @@ V.wellbeing=()=>{
    <p class="small muted" style="margin-top:10px">It is not a diagnostic tool. It helps you and your psychologist see how you are doing.</p></div>
   <div class="card"><h2>My progress</h2>${last?`<div class="statrow">${Object.entries(last.sc).map(([k,v])=>`<div class="stat2"><b style="color:${v<40?'var(--red)':v<60?'var(--gold)':'var(--teal)'}">${v}</b><span>${k}</span></div>`).join('')}</div>`:'<p class="muted">Fill in the first check-in.</p>'}
    ${W.length>=2?chart(W.map(w=>({date:w.date,v:w.total})),'v','Overall wellbeing (0 to 100)','#8a78c2',''):''}
+   ${(S.coach.wb||[]).length?`<div class="list small" style="margin-top:8px">${S.coach.wb.map((w,i)=>[w,i]).reverse().map(([w,i])=>`<div class="item"><span>${fmt(w.date)} · total <b>${w.total}</b></span><button class="btn ghost sm" data-a="idel" data-p="coach.wb" data-i="${i}" title="Delete" aria-label="Delete" style="padding:2px 8px">✕</button></div>`).join('')}</div>`:''}
    ${last?`<div class="card soft" style="margin-top:10px"><b class="small">Suggestions</b><ul class="small">${Object.entries(last.sc).filter(([k,v])=>v<60).map(([k])=>`<li>${{'Feelings':'Try the “Self-compassion break” and the “worry time” in <a href="#coach/me">Psy Coach</a>.','Relationship':'Do “I speak, you listen” together and an “IVF-free date” (<a href="#coach/couple">For the couple</a>).','Social life':'See the exercise “What we tell others” and choose 1 person to talk to this week.','Body and treatment':'See the <a href="#lifestyle">Lifestyle</a> and write your questions for the doctor.'}[k]}</li>`).join('')||'<li>You are doing well. Keep doing what helps you.</li>'}${last.total<40?'<li><b>Overall wellbeing is low. It is worth talking to a psychologist: <a href="#psybook">book an appointment</a>.</b></li>':''}</ul></div>`:''}
   </div></div>`;
 };
@@ -1701,7 +1702,7 @@ V.baby=()=>{
     <div class="list" style="margin-top:10px;max-height:200px;overflow:auto">${feeds.slice(0,10).map(f=>{const d=new Date(f.s);return `<div class="item small"><span>${fmt(ymd(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}</span><span>${f.type==='bottle'?'🍼 '+f.ml+' ml':(f.side==='L'?'Left':'Right')+(f.e?' · '+Math.round((f.e-f.s)/60000)+'′':' · in progress')} <button class="btn ghost sm" data-a="xdel" data-p="baby.feeds" data-k="s" data-v="${f.s}" title="Delete" aria-label="Delete" style="padding:2px 8px">✕</button></span></div>`}).join('')}</div></div>
    <div class="grid">
     <div class="card"><h2>🧷 Nappies today</h2><div class="row" style="justify-content:space-around">${[['wet','💧 Wet'],['dirty','💩 Dirty']].map(([k,l])=>`<div style="text-align:center"><span class="small">${l}</span><div class="row" style="gap:6px"><button class="btn alt sm" data-a="diaper" data-k="${k}" data-v="-1">−</button><b style="font-size:1.6rem;min-width:30px">${dp[k]||0}</b><button class="btn alt sm" data-a="diaper" data-k="${k}" data-v="1">+</button></div></div>`).join('')}</div><p class="small muted" style="margin-top:8px">After day 5, most babies who feed well have at least 6 wet nappies a day. If in doubt, ask the paediatrician.</p></div>
-    <div class="card"><h2>💜 How are you?</h2>${lm?`<p class="small">Last check: ${fmt(lm.date)} · ${lm.d>=3||lm.a>=3?'<b class="redt">It is worth talking to your doctor or psychologist.</b>':'All good.'}</p>`:''}
+    <div class="card"><h2>💜 How are you?</h2>${lm?`<p class="small">Last check: ${fmt(lm.date)} · ${lm.d>=3||lm.a>=3?'<b class="redt">It is worth talking to your doctor or psychologist.</b>':'All good.'}</p>`:''}${b.mood.length?`<div class="list small" style="margin:6px 0">${b.mood.map((m,i)=>[m,i]).reverse().slice(0,8).map(([m,i])=>`<div class="item"><span>${fmt(m.date)} · ${m.d>=3||m.a>=3?'⚠️ worth discussing':'fine'}</span><button class="btn ghost sm" data-a="idel" data-p="baby.mood" data-i="${i}" title="Delete" aria-label="Delete" style="padding:2px 8px">✕</button></div>`).join('')}</div>`:''}
      <form data-form="pmood"><p class="small muted">Over the last 2 weeks, how often have you been bothered by the following?</p>${PHQ.map(([q],i)=>`<p class="small" style="margin:8px 0 4px">${q}</p><div class="chips">${PHQA.map((a,ai)=>`<label class="chip rad"><input type="radio" name="p${i}" value="${ai}" required>${a}</label>`).join('')}</div>`).join('')}<button class="btn sm" style="margin-top:10px">Save</button></form>
      <p class="small muted">PHQ-2 and GAD-2 questions. The “baby blues” in the first 2 weeks are common. If your mood does not improve or gets worse, talk to your doctor. If you have thoughts of harming yourself or the baby, call immediately <a href="tel:166">166</a> or <a href="tel:112">112</a>.</p></div>
    </div>
@@ -1954,6 +1955,8 @@ document.addEventListener('click',e=>{
   if(a==='gyedcancel'){GY().editId=null;save();render();return}
   if(a==='gybse'){const g=GY();if(!g.bse.includes(today()))g.bse.push(today());g.bse=g.bse.slice(-36);save();render();toast('Recorded 💜');return}
   if(a==='mode'){e.preventDefault();S.mode=el.dataset.v;save();location.hash=S.mode==='preg'?'preg':S.mode==='gyn'?'gyn':'today';render();window.scrollTo(0,0);return}
+  if(a==='kdel'){const o=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);if(o&&el.dataset.v in o&&confirm('Delete this entry?')){delete o[el.dataset.v];save();render();toast('Deleted')}return}
+  if(a==='idel'){const arr=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);const i=+el.dataset.i;if(Array.isArray(arr)&&arr[i]&&confirm('Delete it?')){arr.splice(i,1);save();render();toast('Deleted')}return}
   if(a==='xdel'){const arr=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);if(Array.isArray(arr)){const i=arr.findIndex(x=>x&&String(x[el.dataset.k])===el.dataset.v);if(i>=0&&confirm('Delete it?')){arr.splice(i,1);save();render();toast('Deleted')}}return}
   if(a==='labdelc'){const L=LAB(),r=labCur();if(r&&confirm('Delete the egg retrieval '+fmt(r.opu)+' with all embryos and its updates?')){L.recs=L.recs.filter(x=>x.id!==r.id);L.cur=L.recs.length?L.recs[L.recs.length-1].id:null;save();render()}return}
   if(a==='labupdel'){const r=labCur();if(r&&r.updates&&confirm('Delete the update?')){r.updates.splice(+el.dataset.i,1);save();render()}return}
@@ -2152,7 +2155,7 @@ V.body=()=>{
   <div class="card" style="margin-top:16px"><div class="row between"><h2 style="margin:0">30-day trends</h2></div><div class="chips" style="margin:10px 0">${[['rec','Recovery'],['strain','Strain'],['sleep','Sleep'],['hrv','HRV'],['rhr','Heart rate'],['temp','Temperature'],['rr','Breaths'],['spo2','SpO2']].map(([k,l])=>`<button class="chip ${bodyMetric===k?'on':''}" data-a="bmetric" data-v="${k}">${l}</button>`).join('')}</div>${trendSVG(bodyMetric)}</div>
   ${ins.length||tov?`<div class="card soft" style="margin-top:16px"><h2>🔎 What we learn about your body</h2>${tov?`<p>🌡️ Your temperature has been above baseline for 3 days in a row. <b>Likely ovulation around ${fmtL(tov.ov)}</b>. This confirms (in retrospect) that ovulation happened in this cycle.</p>`:''}${ins.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
   <div class="grid g2" style="margin-top:16px">
-   <div class="card"><h2>✍️ Record ${sel===today()?'today':fmt(sel)}</h2><form data-form="bday"><div class="fields two">
+   <div class="card"><h2 class="row between"><span>✍️ Record ${sel===today()?'today':fmt(sel)}</span>${BD().days[sel]?`<button class="btn ghost sm" data-a="kdel" data-p="body.days" data-v="${sel}" title="Delete this day’s entry">✕</button>`:''}</h2><form data-form="bday"><div class="fields two">
     <div><label>HRV (ms)</label><input name="hrv" inputmode="decimal" value="${d.hrv??''}"></div><div><label>Resting heart rate (bpm)</label><input name="rhr" inputmode="decimal" value="${d.rhr??''}"></div>
     <div><label>Breaths / min</label><input name="rr" inputmode="decimal" value="${d.rr??''}"></div><div><label>SpO2 (%)</label><input name="spo2" inputmode="decimal" value="${d.spo2??''}"></div>
     <div><label>Temperature (°C)</label><input name="temp" inputmode="decimal" value="${d.temp??''}" placeholder="wrist or morning"></div><div><label>Sleep (hours)</label><input name="sleepH" inputmode="decimal" value="${d.sleepH??''}"></div>
