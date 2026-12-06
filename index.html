@@ -554,7 +554,7 @@ V.diary=()=>{
     <label>Διάθεση</label><div class="moods">${MOODS.map((m,i)=>`<button type="button" class="${L.mood===i+1?'on':''}" data-a="mood" data-v="${i+1}" data-d="${d}">${m}</button>`).join('')}</div>
     <label>Συχνά και συνήθως αθώα</label><div class="chips">${SYMPTOMS.map(([k,l])=>`<button type="button" class="chip ${(L.symptoms||[]).includes(k)?'on':''}" data-a="sym" data-k="${k}" data-d="${d}">${l}</button>`).join('')}</div>
     <label>Χρειάζονται άμεση επικοινωνία με την κλινική</label><div class="chips">${REDFLAGS.map(([k,l])=>`<button type="button" class="chip flag ${(L.flags||[]).includes(k)?'on':''}" data-a="flag" data-k="${k}" data-d="${d}">${l}</button>`).join('')}</div>
-    <form data-form="log" data-d="${d}">
+    ${S.logs[d]?`<div class="row" style="justify-content:flex-end;margin:-4px 0 6px"><button class="btn ghost sm" data-a="kdel" data-p="logs" data-v="${d}">✕ Διαγραφή καταγραφής ημέρας</button></div>`:''}<form data-form="log" data-d="${d}">
      <div class="fields two"><div><label>Βάρος (kg)</label><input name="weight" inputmode="decimal" value="${esc(L.weight)}" placeholder="π.χ. 62.4"></div></div>
      <label>Σημειώσεις</label><textarea name="notes" placeholder="Ό,τι θέλεις να θυμάσαι ή να πεις στον γιατρό">${esc(L.notes)}</textarea>
      <button class="btn" style="margin-top:10px">Αποθήκευση</button>
@@ -562,7 +562,7 @@ V.diary=()=>{
    </div>
    <div class="card">
     <h2>Πρόσφατες ημέρες</h2>
-    ${recent.length?`<table><tr><th>Ημέρα</th><th></th><th>Σημειώσεις</th></tr>${recent.map(k=>{const l=S.logs[k];return `<tr><td><a href="#diary/${k}">${fmt(k)}</a></td><td>${l.mood?MOODS[l.mood-1]:''}${(l.flags||[]).length?' ⚠️':''}</td><td class="small">${[...(l.symptoms||[]).map(s=>(SYMPTOMS.find(x=>x[0]===s)||[])[1]),...(l.flags||[]).map(s=>(REDFLAGS.find(x=>x[0]===s)||[])[1])].filter(Boolean).join(', ')}${l.weight?' · '+esc(l.weight)+' kg':''}</td></tr>`}).join('')}</table>`:'<p class="muted">Δεν υπάρχουν καταγραφές ακόμη.</p>'}
+    ${recent.length?`<table><tr><th>Ημέρα</th><th></th><th>Σημειώσεις</th><th></th></tr>${recent.map(k=>{const l=S.logs[k];return `<tr><td><a href="#diary/${k}">${fmt(k)}</a></td><td>${l.mood?MOODS[l.mood-1]:''}${(l.flags||[]).length?' ⚠️':''}</td><td class="small">${[...(l.symptoms||[]).map(s=>(SYMPTOMS.find(x=>x[0]===s)||[])[1]),...(l.flags||[]).map(s=>(REDFLAGS.find(x=>x[0]===s)||[])[1])].filter(Boolean).join(', ')}${l.weight?' · '+esc(l.weight)+' kg':''}</td><td><button class="btn ghost sm" data-a="kdel" data-p="logs" data-v="${k}" title="Διαγραφή" aria-label="Διαγραφή" style="padding:2px 8px">✕</button></td></tr>`}).join('')}</table>`:'<p class="muted">Δεν υπάρχουν καταγραφές ακόμη.</p>'}
     <a class="btn alt sm" href="#scans" style="margin-top:12px">🔍 Υπερηχογραφήματα</a>
    </div>
   </div>`;
@@ -718,7 +718,7 @@ function recordForm(){return `<form data-form="record"><div class="fields two">
   <div><label>Πιο ισορροπημένη σκέψη</label><input name="alt" placeholder="π.χ. Συχνά καλούν αργά το απόγευμα"></div>
   <div><label>Πώς νιώθω τώρα; (0 έως 100)</label><input name="after" placeholder="π.χ. Άγχος 50"></div></div>
   <button class="btn sm" style="margin-top:10px">Αποθήκευση</button></form>
-  ${S.coach.records.length?`<div style="overflow:auto;margin-top:10px"><table><tr><th>Ημέρα</th><th>Συνέβη</th><th>Σκέψη</th><th>Πριν</th><th>Νέα σκέψη</th><th>Μετά</th></tr>${S.coach.records.slice().reverse().slice(0,8).map(r=>`<tr><td>${fmt(r.date)}</td><td>${esc(r.sit)}</td><td>${esc(r.thought)}</td><td>${esc(r.feel)}</td><td>${esc(r.alt)}</td><td>${esc(r.after)}</td></tr>`).join('')}</table></div>`:''}`}
+  ${S.coach.records.length?`<div style="overflow:auto;margin-top:10px"><table><tr><th>Ημέρα</th><th>Συνέβη</th><th>Σκέψη</th><th>Πριν</th><th>Νέα σκέψη</th><th>Μετά</th><th></th></tr>${S.coach.records.slice().reverse().slice(0,8).map(r=>`<tr><td>${fmt(r.date)}</td><td>${esc(r.sit)}</td><td>${esc(r.thought)}</td><td>${esc(r.feel)}</td><td>${esc(r.alt)}</td><td>${esc(r.after)}</td><td><button class="btn ghost sm" data-a="xdel" data-p="coach.records" data-k="id" data-v="${r.id}" title="Διαγραφή" aria-label="Διαγραφή" style="padding:2px 8px">✕</button></td></tr>`).join('')}</table></div>`:''}`}
 function stressAdvice(v){
   if(v==null)return '';
   if(v<=3)return '<p>Καλή μέρα για να φροντίσεις τη σχέση σας: δοκίμαστε τα «Τρία πράγματα που εκτιμώ σε σένα».</p>';
@@ -1138,7 +1138,7 @@ function periodLogCard(sel,lg){
   const heavy=lg.soak||lg.clots==='big'||(lg.pads||0)>=8;
   const curDays=cs?[...Array(10)].map((_,i)=>addDays(cs,i)).filter(d=>d<=today()):[];
   const perLen=curDays.filter(d=>(p.days[d]||{}).flow>0).length;
-  return `<div class="card"><h2>Καταγραφή: ${fmt(sel)}</h2>
+  return `<div class="card"><h2 class="row between" style="margin-bottom:6px"><span>Καταγραφή: ${fmt(sel)}</span>${PD().days[sel]?`<button class="btn ghost sm" data-a="kdel" data-p="period.days" data-v="${sel}" title="Διαγραφή καταγραφής ημέρας">✕</button>`:''}</h2>
    <label>Πώς νιώθεις;</label><div class="moods">${MOODS.map((m,i)=>`<button type="button" class="${lg.mood===i+1?'on':''}" data-a="pmood" data-v="${i+1}">${m}</button>`).join('')}</div>
    <div class="chips" style="margin-top:8px">${FEELS.map(([k,l])=>`<button type="button" class="chip ${(lg.feels||[]).includes(k)?'on':''}" data-a="parr" data-f="feels" data-v="${k}">${l}</button>`).join('')}</div>
    <label>Ροή αίματος</label><div class="chips">${FLOW.map((f,i)=>`<button type="button" class="chip ${(lg.flow||0)===i?'on':''}" data-a="pflow" data-v="${i}">${i?'🩸'.repeat(Math.min(i,3))+' ':''}${f}</button>`).join('')}</div>
@@ -1634,6 +1634,7 @@ V.wellbeing=()=>{
    <p class="small muted" style="margin-top:10px">Δεν είναι διαγνωστικό εργαλείο. Βοηθά εσένα και την ψυχολόγο σου να δείτε την πορεία σου.</p></div>
   <div class="card"><h2>Η πορεία μου</h2>${last?`<div class="statrow">${Object.entries(last.sc).map(([k,v])=>`<div class="stat2"><b style="color:${v<40?'var(--red)':v<60?'var(--gold)':'var(--teal)'}">${v}</b><span>${k}</span></div>`).join('')}</div>`:'<p class="muted">Συμπλήρωσε το πρώτο check-in.</p>'}
    ${W.length>=2?chart(W.map(w=>({date:w.date,v:w.total})),'v','Συνολική ευεξία (0 έως 100)','#8a78c2',''):''}
+   ${(S.coach.wb||[]).length?`<div class="list small" style="margin-top:8px">${S.coach.wb.map((w,i)=>[w,i]).reverse().map(([w,i])=>`<div class="item"><span>${fmt(w.date)} · συνολικά <b>${w.total}</b></span><button class="btn ghost sm" data-a="idel" data-p="coach.wb" data-i="${i}" title="Διαγραφή" aria-label="Διαγραφή" style="padding:2px 8px">✕</button></div>`).join('')}</div>`:''}
    ${last?`<div class="card soft" style="margin-top:10px"><b class="small">Προτάσεις</b><ul class="small">${Object.entries(last.sc).filter(([k,v])=>v<60).map(([k])=>`<li>${{'Συναισθήματα':'Δοκίμασε το «Διάλειμμα αυτοσυμπόνιας» και τον «χρόνο ανησυχίας» στο <a href="#coach/me">Psy Coach</a>.','Σχέση':'Κάντε μαζί το «Μιλάω, ακούς» και ένα «Ραντεβού χωρίς εξωσωματική» (<a href="#coach/couple">Για το ζευγάρι</a>).','Κοινωνική ζωή':'Δείτε την άσκηση «Τι λέμε στους άλλους» και επίλεξε 1 άνθρωπο να του μιλήσεις αυτή την εβδομάδα.','Σώμα και θεραπεία':'Δες τον <a href="#lifestyle">Τρόπο ζωής</a> και γράψε τις ερωτήσεις σου για τον γιατρό.'}[k]}</li>`).join('')||'<li>Τα πας καλά. Συνέχισε ό,τι σε βοηθά.</li>'}${last.total<40?'<li><b>Η συνολική ευεξία είναι χαμηλή. Αξίζει να μιλήσεις με ψυχολόγο: <a href="#psybook">κλείσε ραντεβού</a>.</b></li>':''}</ul></div>`:''}
   </div></div>`;
 };
@@ -1701,7 +1702,7 @@ V.baby=()=>{
     <div class="list" style="margin-top:10px;max-height:200px;overflow:auto">${feeds.slice(0,10).map(f=>{const d=new Date(f.s);return `<div class="item small"><span>${fmt(ymd(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}</span><span>${f.type==='bottle'?'🍼 '+f.ml+' ml':(f.side==='L'?'Αριστερό':'Δεξί')+(f.e?' · '+Math.round((f.e-f.s)/60000)+'′':' · σε εξέλιξη')} <button class="btn ghost sm" data-a="xdel" data-p="baby.feeds" data-k="s" data-v="${f.s}" title="Διαγραφή" aria-label="Διαγραφή" style="padding:2px 8px">✕</button></span></div>`}).join('')}</div></div>
    <div class="grid">
     <div class="card"><h2>🧷 Πάνες σήμερα</h2><div class="row" style="justify-content:space-around">${[['wet','💧 Βρεγμένες'],['dirty','💩 Λερωμένες']].map(([k,l])=>`<div style="text-align:center"><span class="small">${l}</span><div class="row" style="gap:6px"><button class="btn alt sm" data-a="diaper" data-k="${k}" data-v="-1">−</button><b style="font-size:1.6rem;min-width:30px">${dp[k]||0}</b><button class="btn alt sm" data-a="diaper" data-k="${k}" data-v="1">+</button></div></div>`).join('')}</div><p class="small muted" style="margin-top:8px">Μετά την 5η ημέρα, τα περισσότερα μωρά που τρέφονται καλά έχουν τουλάχιστον 6 βρεγμένες πάνες την ημέρα. Αν έχεις αμφιβολίες, ρώτα τον παιδίατρο.</p></div>
-    <div class="card"><h2>💜 Πώς είσαι εσύ;</h2>${lm?`<p class="small">Τελευταίος έλεγχος: ${fmt(lm.date)} · ${lm.d>=3||lm.a>=3?'<b class="redt">Αξίζει να μιλήσεις με τον γιατρό ή την ψυχολόγο σου.</b>':'Όλα καλά.'}</p>`:''}
+    <div class="card"><h2>💜 Πώς είσαι εσύ;</h2>${lm?`<p class="small">Τελευταίος έλεγχος: ${fmt(lm.date)} · ${lm.d>=3||lm.a>=3?'<b class="redt">Αξίζει να μιλήσεις με τον γιατρό ή την ψυχολόγο σου.</b>':'Όλα καλά.'}</p>`:''}${b.mood.length?`<div class="list small" style="margin:6px 0">${b.mood.map((m,i)=>[m,i]).reverse().slice(0,8).map(([m,i])=>`<div class="item"><span>${fmt(m.date)} · ${m.d>=3||m.a>=3?'⚠️ αξίζει συζήτηση':'εντάξει'}</span><button class="btn ghost sm" data-a="idel" data-p="baby.mood" data-i="${i}" title="Διαγραφή" aria-label="Διαγραφή" style="padding:2px 8px">✕</button></div>`).join('')}</div>`:''}
      <form data-form="pmood"><p class="small muted">Τις τελευταίες 2 εβδομάδες, πόσο συχνά σε ενόχλησαν τα παρακάτω;</p>${PHQ.map(([q],i)=>`<p class="small" style="margin:8px 0 4px">${q}</p><div class="chips">${PHQA.map((a,ai)=>`<label class="chip rad"><input type="radio" name="p${i}" value="${ai}" required>${a}</label>`).join('')}</div>`).join('')}<button class="btn sm" style="margin-top:10px">Αποθήκευση</button></form>
      <p class="small muted">Ερωτήσεις PHQ-2 και GAD-2. Η «μελαγχολία της λοχείας» τις πρώτες 2 εβδομάδες είναι συχνή. Αν η διάθεση δεν βελτιώνεται ή χειροτερεύει, μίλησε με τον γιατρό σου. Αν έχεις σκέψεις να βλάψεις τον εαυτό σου ή το μωρό, κάλεσε αμέσως <a href="tel:166">166</a> ή <a href="tel:112">112</a>.</p></div>
    </div>
@@ -1954,6 +1955,8 @@ document.addEventListener('click',e=>{
   if(a==='gyedcancel'){GY().editId=null;save();render();return}
   if(a==='gybse'){const g=GY();if(!g.bse.includes(today()))g.bse.push(today());g.bse=g.bse.slice(-36);save();render();toast('Καταγράφηκε 💜');return}
   if(a==='mode'){e.preventDefault();S.mode=el.dataset.v;save();location.hash=S.mode==='preg'?'preg':S.mode==='gyn'?'gyn':'today';render();window.scrollTo(0,0);return}
+  if(a==='kdel'){const o=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);if(o&&el.dataset.v in o&&confirm('Να διαγραφεί η καταγραφή;')){delete o[el.dataset.v];save();render();toast('Διαγράφηκε')}return}
+  if(a==='idel'){const arr=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);const i=+el.dataset.i;if(Array.isArray(arr)&&arr[i]&&confirm('Να διαγραφεί;')){arr.splice(i,1);save();render();toast('Διαγράφηκε')}return}
   if(a==='xdel'){const arr=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);if(Array.isArray(arr)){const i=arr.findIndex(x=>x&&String(x[el.dataset.k])===el.dataset.v);if(i>=0&&confirm('Να διαγραφεί;')){arr.splice(i,1);save();render();toast('Διαγράφηκε')}}return}
   if(a==='labdelc'){const L=LAB(),r=labCur();if(r&&confirm('Να διαγραφεί η ωοληψία '+fmt(r.opu)+' με όλα τα έμβρυα και τις ενημερώσεις της;')){L.recs=L.recs.filter(x=>x.id!==r.id);L.cur=L.recs.length?L.recs[L.recs.length-1].id:null;save();render()}return}
   if(a==='labupdel'){const r=labCur();if(r&&r.updates&&confirm('Να διαγραφεί η ενημέρωση;')){r.updates.splice(+el.dataset.i,1);save();render()}return}
@@ -2152,7 +2155,7 @@ V.body=()=>{
   <div class="card" style="margin-top:16px"><div class="row between"><h2 style="margin:0">Τάσεις 30 ημερών</h2></div><div class="chips" style="margin:10px 0">${[['rec','Ανάκαμψη'],['strain','Φόρτος'],['sleep','Ύπνος'],['hrv','HRV'],['rhr','Παλμοί'],['temp','Θερμοκρασία'],['rr','Αναπνοές'],['spo2','SpO2']].map(([k,l])=>`<button class="chip ${bodyMetric===k?'on':''}" data-a="bmetric" data-v="${k}">${l}</button>`).join('')}</div>${trendSVG(bodyMetric)}</div>
   ${ins.length||tov?`<div class="card soft" style="margin-top:16px"><h2>🔎 Τι μαθαίνουμε για το σώμα σου</h2>${tov?`<p>🌡️ Η θερμοκρασία σου ανέβηκε 3 συνεχόμενες ημέρες πάνω από τη βασική. <b>Πιθανή ωορρηξία γύρω στις ${fmtL(tov.ov)}</b>. Αυτό επιβεβαιώνει (αναδρομικά) ότι έγινε ωορρηξία σε αυτόν τον κύκλο.</p>`:''}${ins.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
   <div class="grid g2" style="margin-top:16px">
-   <div class="card"><h2>✍️ Καταγραφή ${sel===today()?'σήμερα':fmt(sel)}</h2><form data-form="bday"><div class="fields two">
+   <div class="card"><h2 class="row between"><span>✍️ Καταγραφή ${sel===today()?'σήμερα':fmt(sel)}</span>${BD().days[sel]?`<button class="btn ghost sm" data-a="kdel" data-p="body.days" data-v="${sel}" title="Διαγραφή καταγραφής ημέρας">✕</button>`:''}</h2><form data-form="bday"><div class="fields two">
     <div><label>HRV (ms)</label><input name="hrv" inputmode="decimal" value="${d.hrv??''}"></div><div><label>Παλμοί ηρεμίας (bpm)</label><input name="rhr" inputmode="decimal" value="${d.rhr??''}"></div>
     <div><label>Αναπνοές / λεπτό</label><input name="rr" inputmode="decimal" value="${d.rr??''}"></div><div><label>SpO2 (%)</label><input name="spo2" inputmode="decimal" value="${d.spo2??''}"></div>
     <div><label>Θερμοκρασία (°C)</label><input name="temp" inputmode="decimal" value="${d.temp??''}" placeholder="καρπού ή πρωινή"></div><div><label>Ύπνος (ώρες)</label><input name="sleepH" inputmode="decimal" value="${d.sleepH??''}"></div>
