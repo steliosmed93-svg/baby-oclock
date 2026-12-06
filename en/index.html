@@ -1501,10 +1501,15 @@ function shareSummary(){
     period:{starts:P.starts.slice(-12),ends:P.ends,days:pdays,avgLen:ps.L,avgBleed:ps.B},
     preg:g.active?{lmp:g.lmp,vitals:(g.vitals||[]).slice(-40),contr:g.contr.filter(c=>c.s>Date.now()-864e5),kicks:g.kicks.slice(-10),cs:(g.cs||[]).filter(x=>x.e).slice(-20),h:g.h||'',w0:g.w0||''}:null,
     gyn:S.gyn?{scr:GY().scr.slice(-60),sym:GY().sym.slice(-30),contra:GY().contra,hist:GY().hist,by:GY().by,bse:GY().bse.slice(-6)}:null,
-    files:(S.files||[]).map(f=>({title:f.title,cat:f.cat,date:f.date,cycle:f.cycle}))};
+    files:(S.files||[]).map(f=>({title:f.title,cat:f.cat,date:f.date,cycle:f.cycle})),
+    questions:(S.questions||[]).slice(-40).map(q=>({text:q.text,done:!!q.done,answer:q.answer||''})),
+    adh:[...Array(14)].map((_,i)=>addDays(t,-i)).map(d=>{const a=doses(d),k=S.taken[d]||{};return {d,tot:a.length,tk:a.filter(x=>k[x.k]).length,miss:d<t?a.filter(x=>!k[x.k]).map(x=>x.m.name+(x.tm?' '+x.tm:'')):[]}}).filter(x=>x.tot),
+    inj:(S.inj||[]).slice(-10).map(i=>({t:i.t,z:(ZONES.find(z=>z[0]===i.zone)||[])[1]||i.zone,med:i.med||''})),
+    ex:g.active?(g.exlog||[]).slice(-30):[],
+    pcontr:g.active?g.contr.filter(c=>c.s>Date.now()-7*864e5):[]};
 }
 let shareT=null;
-function shareSync(){if(!USER||!DB||!S.care||!S.care.share||!CARE.doctors.length)return;clearTimeout(shareT);shareT=setTimeout(()=>{DB.collection('care').doc(USER.uid).set(shareSummary()).catch(()=>{})},1500)}
+function shareSync(){S.care=S.care||{share:true};if(!USER||!DB||!S.care.share||!CARE.doctors.length)return;clearTimeout(shareT);shareT=setTimeout(()=>{DB.collection('care').doc(USER.uid).set(shareSummary()).catch(()=>{})},1500)}
 async function genCode(role){
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   for(let k=0;k<5;k++){const c=[...Array(6)].map(()=>A[Math.floor(Math.random()*A.length)]).join('');
