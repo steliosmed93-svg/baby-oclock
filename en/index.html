@@ -36,7 +36,8 @@ p{margin:.3em 0 .8em}
 header.top{position:sticky;top:0;z-index:20;background:rgba(251,246,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px 18px}
 .langSw{flex:none;font-weight:700;font-size:.8rem;text-decoration:none;color:var(--muted,#666);border:1px solid var(--line,#ddd);border-radius:999px;padding:4px 8px}
-.modeSw{display:flex;background:var(--soft,#f3eefc);border-radius:999px;padding:3px;gap:2px;flex:none}.modeSw a{padding:6px 12px;border-radius:999px;font-size:.88rem;font-weight:600;text-decoration:none;color:var(--muted,#666);white-space:nowrap}.modeSw a.on{background:var(--coral,#e9775a);color:#fff}@media(max-width:560px){.brand span{display:none}.modeSw a{padding:6px 9px;font-size:.8rem}.topin{gap:8px;padding:10px 12px}.acct .gbtn span{display:none}}
+.modeSw{display:flex;background:var(--soft,#f3eefc);border-radius:999px;padding:3px;gap:2px;flex:none}.modeSw a{padding:6px 12px;border-radius:999px;font-size:.88rem;font-weight:600;text-decoration:none;color:var(--muted,#666);white-space:nowrap}.modeSw .ms{display:none}@media(max-width:600px){.modeSw .ml{display:none}.modeSw .ms{display:inline}}
+.modeSw a.on{background:var(--coral,#e9775a);color:#fff}@media(max-width:560px){.brand span{display:none}.modeSw a{padding:6px 9px;font-size:.8rem}.topin{gap:8px;padding:10px 12px}.acct .gbtn span{display:none}}
 .brand{white-space:nowrap;display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:var(--ink);font-size:1.05rem}
 .brand img{width:34px;height:34px}
 .deskNav{display:none;margin-left:auto;gap:2px;flex-wrap:nowrap}
@@ -344,6 +345,8 @@ const I={
  more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>'
 };
 const TABS=[['today','Today'],['period','Period'],['cycle','Treatment'],['meds','Medicines'],['coach','Psy Coach'],['more','More']];
+const TABS_G=[['gyn','Gynecology'],['gyn/screen','Tests'],['period','Period'],['gyn/symptoms','Complaints'],['coach','Psy Coach'],['more','More']];
+const DESK_G=[['gyn','Gynecology'],['gyn/screen','Tests'],['period','Period'],['gyn/symptoms','Complaints'],['gyn/profile','History'],['coach','Psy Coach'],['more','More']];
 const TABS_P=[['preg','Pregnancy'],['preg/contr','Contractions'],['preg/weeks','Weeks'],['preg/ex','Exercise'],['coach','Psy Coach'],['more','More']];
 const DESK_P=[['preg','Pregnancy'],['preg/contr','Contractions & movements'],['preg/weeks','Week by week'],['preg/ex','Exercise'],['preg/tips','Advice'],['coach','Psy Coach'],['more','More']];
 const DESK=[['today','Today'],['period','Period'],['cycle','Treatment'],['meds','Medicines'],['coach','Psy Coach'],['diary','Diary'],['body','Body'],['more','More']];
@@ -376,7 +379,11 @@ const $=s=>document.querySelector(s);
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
 function appMode(){if(S.mode)return S.mode;return S.preg&&S.preg.active?'preg':'ivf'}
 function nav(){
-  const ms=$('#modeSw');if(ms){const m=appMode();ms.innerHTML=`<a href="#" data-a="mode" data-v="ivf" class="${m==='ivf'?'on':''}">🧪 IVF</a><a href="#" data-a="mode" data-v="preg" class="${m==='preg'?'on':''}">🤰 Pregnancy</a>`;}
+  const ms=$('#modeSw');if(ms){const m=appMode();ms.innerHTML=`<a href="#" data-a="mode" data-v="ivf" class="${m==='ivf'?'on':''}">🧪 <span class="ml">IVF</span><span class="ms">IVF</span></a><a href="#" data-a="mode" data-v="preg" class="${m==='preg'?'on':''}">🤰 <span class="ml">Pregnancy</span><span class="ms">Pregnancy</span></a><a href="#" data-a="mode" data-v="gyn" class="${m==='gyn'?'on':''}">🩺 <span class="ml">Gynecology</span><span class="ms">Gyn</span></a>`;}
+  if(appMode()==='gyn'){const full=route(),r0=full.split('/')[0];const ic={gyn:I.today,'gyn/screen':I.diary,period:I.period||I.today,'gyn/symptoms':I.diary,coach:I.coach,more:I.more};
+    const on=k=>k===full||(k==='gyn'&&r0==='gyn'&&!TABS_G.some(t=>t[0]===full))||(k==='more'&&!['gyn','period','coach'].includes(r0));
+    $('#tabbar').innerHTML=TABS_G.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${ic[k]||I.today}<span>${l}</span></a>`).join('');
+    $('#deskNav').innerHTML=DESK_G.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}</a>`).join('');return;}
   if(appMode()==='preg'){const full=route(),r0=full.split('/')[0];const ic={preg:I.preg,'preg/contr':I.today,'preg/weeks':I.diary,'preg/ex':I.coach,coach:I.coach,more:I.more};
     const on=k=>k===full||(k==='preg'&&r0==='preg'&&!TABS_P.some(t=>t[0]===full))||(k==='more'&&r0!=='preg'&&r0!=='coach');
     $('#tabbar').innerHTML=TABS_P.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${ic[k]||I.preg}<span>${l}</span></a>`).join('');
@@ -1206,6 +1213,88 @@ function checkContr(){
   if(lv.lvl==='red'&&Date.now()-(g.alertAt||0)>15*60000){g.alertAt=Date.now();save();contrAlert(st,w,lv)}
 }
 function kickActive(){return PG().kicks.find(k=>!k.end)}
+/* ================= Gynecology (for women followed up gynecologically) ================= */
+const gfd=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
+function GY(){S.gyn=S.gyn||{scr:[],sym:[],contra:{m:'',d:'',chk:''},hist:{},bse:[],by:''};const g=S.gyn;g.scr=g.scr||[];g.sym=g.sym||[];g.contra=g.contra||{};g.hist=g.hist||{};g.bse=g.bse||[];return g}
+const GY_TYPES={
+ pap:['🔬','Pap test',['Normal (NILM)','ASC-US','LSIL','ASC-H','HSIL','AGC','Unsatisfactory sample','I don’t know']],
+ hpv:['🧬','HPV test',['Negative','Positive (high risk)','Positive HPV 16/18','I don’t know']],
+ colpo:['🔎','Colposcopy / biopsy',null],
+ mmg:['🩻','Mammogram',['BI-RADS 0 (additional imaging needed)','BI-RADS 1 (negative)','BI-RADS 2 (benign findings)','BI-RADS 3 (probably benign)','BI-RADS 4','BI-RADS 5','I don’t know']],
+ bus:['🔍','Breast ultrasound',null],
+ pus:['🔍','Pelvic ultrasound',null],
+ dexa:['🦴','Bone density scan',null],
+ hpvvac:['💉','HPV vaccine (dose)',null],
+ visit:['🩺','Gynecological exam',null],
+ lab:['🧪','Blood tests / hormone tests',null],
+ other:['📄','Other test',null]
+};
+const GY_CONTRA=['None','Contraceptive pill','Copper IUD','Hormonal IUD','Implant','Vaginal ring','Patch','Injection','Condom','Natural methods','Sterilisation','Other'];
+const GY_SYM=['Pelvic pain','Period pain','Bleeding between periods','Bleeding after intercourse','Increased vaginal discharge','Bad odour','Itching / burning','Pain during intercourse','Breast lump felt','Breast pain','Nipple discharge','Frequent urination / burning','Urine leakage','Hot flushes / night sweats','Vaginal dryness','Bloated belly','Acne / excess hair'];
+function gyAge(){const g=GY();const y=parseInt(g.by,10);return y>1900?new Date().getFullYear()-y:null}
+function gyLast(t){return GY().scr.filter(x=>x.t===t&&x.d).sort((a,b)=>b.d.localeCompare(a.d))[0]||null}
+function gyDue(){const a=gyAge(),out=[],t=today();const yrs=(d,n)=>addDays(d,Math.round(n*365.25));
+  const pap=gyLast('pap'),hpv=gyLast('hpv');
+  if(a==null||a>=21&&a<=65){let nx=null,why='';
+    if(a!=null&&a>=30){const base=hpv||pap;if(hpv)nx=yrs(hpv.d,5);else if(pap)nx=yrs(pap.d,3);why=hpv?'HPV test every 5 years (age 30 to 65)':'From 30, the HPV test every 5 years is preferred';}
+    else{if(pap)nx=yrs(pap.d,3);why='Pap test every 3 years (age 21 to 29)';}
+    out.push({k:'cx',ic:'🔬',t:'Cervical screening',why,nx,last:(hpv&&(!pap||hpv.d>pap.d))?hpv:pap});}
+  if(a==null||a>=40){const m=gyLast('mmg');out.push({k:'mmg',ic:'🩻',t:'Mammogram',why:'Usually every 1 to 2 years from 40 to 45, as your doctor tells you',nx:m?yrs(m.d,a!=null&&a<50?1:2):null,last:m});}
+  if(a==null||a>=65){const d=gyLast('dexa');out.push({k:'dexa',ic:'🦴',t:'Bone density',why:'From 65, or earlier if you have risk factors',nx:d?yrs(d.d,2):null,last:d});}
+  const v=gyLast('visit');out.push({k:'visit',ic:'🩺',t:'Annual gynecological exam',why:'Once a year',nx:v?yrs(v.d,1):null,last:v});
+  const c=GY().contra;if(/IUD|Implant/.test(c.m||'')&&c.d){const life=/Copper/.test(c.m)?10:/Implant/.test(c.m)?3:5;out.push({k:'iud',ic:'📅',t:'Replace '+(/Implant/.test(c.m)?'implant':'IUD'),why:'The duration depends on the type. Confirm it with your doctor.',nx:yrs(c.d,life),last:{d:c.d}});}
+  return out.map(x=>Object.assign(x,{st:!x.nx?'unk':x.nx<t?'due':days(t,x.nx)<=60?'soon':'ok'}));}
+function gyResCls(t,r){r=r||'';if(t==='pap')return /NILM/.test(r)?'ok':/I don’t know|Unsatisfactory/.test(r)?'':'bad';if(t==='hpv')return /^Negative/.test(r)?'ok':/Positive/.test(r)?'bad':'';if(t==='mmg')return /BI-RADS [12]/.test(r)?'ok':/BI-RADS [0345]/.test(r)?'bad':'';return ''}
+V.gyn=()=>{
+  const g=GY(),sub=route().split('/')[1],t=today(),a=gyAge();
+  const back=`<p style="margin:0 0 6px"><a href="#gyn" class="small">‹ Gynecology</a></p>`;
+  if(sub==='screen'||sub==='add'){
+    const ed=g.editId?g.scr.find(x=>x.id===g.editId):null;const ty=(ed&&ed.t)||g.addT||'pap';const opts=GY_TYPES[ty][2];
+    const list=g.scr.slice().sort((x,y)=>(y.d||'').localeCompare(x.d||''));
+    return back+`<h1>Tests and screening</h1><div class="grid g2"><div class="card"><h2>${ed?'Edit test':'New test'}</h2>
+     <form data-form="gyscr"><label>Type</label><select name="t" data-a="gytype">${Object.entries(GY_TYPES).map(([k,v])=>`<option value="${k}"${k===ty?' selected':''}>${v[0]} ${v[1]}</option>`).join('')}</select>
+     <div class="fields two"><div><label>Date</label><input type="date" name="d" value="${esc((ed&&ed.d)||t)}" required></div>
+     <div><label>Result</label>${opts?`<select name="r"><option value="">–</option>${opts.map(o=>`<option${ed&&ed.r===o?' selected':''}>${o}</option>`).join('')}</select>`:`<input name="r" value="${esc((ed&&ed.r)||'')}" placeholder="e.g. normal">`}</div></div>
+     <label>Note (optional)</label><input name="n" value="${esc((ed&&ed.n)||'')}" placeholder="e.g. where it was done, what the doctor said">
+     <div class="row" style="margin-top:10px"><button class="btn coral">${ed?'Save changes':'+ Record'}</button>${ed?'<button type="button" class="btn ghost" data-a="gyedcancel">Cancel</button>':''}</div></form>
+     <p class="small muted" style="margin-top:8px">Write the result as the report says. If you are not sure, choose “I don’t know” and ask your doctor.</p></div>
+     <div class="card"><h2>My history</h2>${list.length?`<div class="list">${list.map(x=>{const T=GY_TYPES[x.t]||GY_TYPES.other,c=gyResCls(x.t,x.r);return `<div class="item" style="align-items:flex-start"><span>${T[0]} <b>${T[1]}</b> · ${gfd(x.d)}${x.r?`<br><span class="small ${c==='bad'?'redt':''}" style="${c==='ok'?'color:var(--teal)':''}">${esc(x.r)}</span>`:''}${x.n?`<br><span class="small muted">${esc(x.n)}</span>`:''}</span><span style="white-space:nowrap"><button class="btn ghost sm" data-a="gyedit" data-id="${x.id}" style="padding:2px 8px" aria-label="Edit">✎</button><button class="btn ghost sm" data-a="xdel" data-p="gyn.scr" data-k="id" data-v="${x.id}" style="padding:2px 8px" aria-label="Delete">✕</button></span></div>`}).join('')}</div>`:'<p class="muted">You have not recorded any tests yet.</p>'}</div></div>`;}
+  if(sub==='symptoms'){
+    const L=g.sym.slice().sort((x,y)=>y.d.localeCompare(x.d)).slice(0,30);
+    return back+`<h1>Complaints</h1><div class="grid g2"><div class="card"><h2>How do you feel?</h2><form data-form="gysym"><label>Date</label><input type="date" name="d" value="${t}" required>
+     <div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">${GY_SYM.map((s,i)=>`<label class="pill" style="cursor:pointer"><input type="checkbox" name="s${i}" value="${esc(s)}" style="margin-right:4px">${s}</label>`).join('')}</div>
+     <label>Intensity (0 to 10)</label><input name="lv" inputmode="numeric" placeholder="e.g. 4"><label>Note</label><input name="n" placeholder="e.g. started after my period"><button class="btn coral" style="margin-top:10px">+ Record</button></form></div>
+     <div class="card"><h2>My entries</h2>${L.length?`<div class="list">${L.map(x=>`<div class="item" style="align-items:flex-start"><span><b>${gfd(x.d)}</b>${x.lv?` · intensity ${esc(x.lv)}/10`:''}<br><span class="small">${esc((x.s||[]).join(', '))}</span>${x.n?`<br><span class="small muted">${esc(x.n)}</span>`:''}</span><button class="btn ghost sm" data-a="xdel" data-p="gyn.sym" data-k="id" data-v="${x.id}" style="padding:2px 8px" aria-label="Delete">✕</button></div>`).join('')}</div>`:'<p class="muted">No entries.</p>'}</div></div>
+     <div class="alert" style="margin-top:16px"><h3>Call your doctor soon if you have</h3><ul class="small"><li>Bleeding after menopause or after intercourse</li><li>A breast lump or bloody nipple discharge</li><li>Severe abdominal pain with fever or fainting (call immediately)</li><li>A very heavy period that exhausts you or makes you dizzy</li></ul></div>`;}
+  if(sub==='profile'){const h=g.hist,c=g.contra;
+    return back+`<h1>Details and history</h1><form data-form="gyprof"><div class="grid g2"><div class="card"><h2>Basics</h2><div class="fields two">
+     <div><label>Year of birth</label><input name="by" inputmode="numeric" value="${esc(g.by||'')}" placeholder="e.g. 1990"></div>
+     <div><label>Pregnancies (total)</label><input name="gr" inputmode="numeric" value="${esc(h.gr||'')}"></div>
+     <div><label>Births</label><input name="pa" inputmode="numeric" value="${esc(h.pa||'')}"></div>
+     <div><label>Caesarean sections</label><input name="cs" inputmode="numeric" value="${esc(h.cs||'')}"></div>
+     <div><label>Miscarriages / terminations</label><input name="ab" inputmode="numeric" value="${esc(h.ab||'')}"></div>
+     <div><label>Smoking</label><select name="sm">${['','No','Yes','Former'].map(o=>`<option${(h.sm||'')===o?' selected':''}>${o}</option>`).join('')}</select></div></div>
+     <label>Menopause</label><select name="mp">${['','No','Yes','Perimenopause'].map(o=>`<option${(h.mp||'')===o?' selected':''}>${o}</option>`).join('')}</select></div>
+     <div class="card"><h2>Contraception</h2><label>Method</label><select name="cm">${['',...GY_CONTRA].map(o=>`<option${(c.m||'')===o?' selected':''}>${o}</option>`).join('')}</select>
+      <label>Since when (or when it was fitted)</label><input type="date" name="cd" value="${esc(c.d||'')}"></div>
+     <div class="card"><h2>Health</h2><label>Chronic conditions</label><input name="dx" value="${esc(h.dx||'')}" placeholder="e.g. thyroid, endometriosis"><label>Operations</label><input name="sx" value="${esc(h.sx||'')}" placeholder="e.g. laparoscopy 2022"><label>Medicines you take</label><input name="rx" value="${esc(h.rx||'')}"><label>Allergies</label><input name="al" value="${esc(h.al||'')}"><label>Family history (breast, ovary, uterus, bowel)</label><input name="fh" value="${esc(h.fh||'')}" placeholder="e.g. mother: breast cancer at 50"></div></div>
+     <button class="btn coral" style="margin-top:12px">Save</button></form>`;}
+  /* gynecology home */
+  const due=gyDue(),stc={due:['var(--red)','Due'],soon:['var(--coral)','Soon'],ok:['var(--teal)','OK'],unk:['var(--muted)','Not recorded']};
+  const lastB=g.bse.slice().sort().pop(),bseDue=!lastB||days(lastB,t)>=28;const ps=typeof pStats==='function'?pStats():null;
+  const recent=g.scr.slice().sort((x,y)=>(y.d||'').localeCompare(x.d||'')).slice(0,4);
+  return `<div class="row between"><h1 style="margin:0">Gynecology</h1><a class="btn ghost sm" href="#gyn/profile">Details & history</a></div>
+   <div class="card pgHero" style="background:linear-gradient(135deg,#7b5cc4,#c95a7a);color:#fff;margin-top:12px"><span class="pill" style="background:rgba(255,255,255,.2);color:#fff">My gynecology folder</span><h2 style="color:#fff;margin:8px 0 4px">${due.filter(x=>x.st==='due').length?'You have a check that is due':'All in order for now'}</h2><p style="margin:0;opacity:.9">${a!=null?`Age ${a} · `:''}${g.contra.m?'Contraception: '+esc(g.contra.m):'Add your details for accurate reminders'}</p>${a==null?'<a class="btn alt sm" href="#gyn/profile" style="margin-top:8px">Fill in details</a>':''}</div>
+   <div class="card" style="margin-top:16px"><div class="sectionTitle"><h2>📋 Screening</h2><a href="#gyn/screen">+ Record a test</a></div><div class="list">${due.map(x=>`<div class="item" style="align-items:flex-start"><span>${x.ic} <b>${x.t}</b><br><span class="small muted">${x.why}</span>${x.last&&x.last.d?`<br><span class="small">Last: ${gfd(x.last.d)}${x.last.r?' · '+esc(x.last.r):''}</span>`:''}</span><span style="text-align:right;white-space:nowrap"><b style="color:${stc[x.st][0]}">${stc[x.st][1]}</b>${x.nx?`<br><span class="small">${x.st==='due'?'of ':''}${gfd(x.nx)}</span>`:''}</span></div>`).join('')}</div>
+    <p class="small muted">Indicative schedule based on recommendations for women at average risk. Your doctor may tell you to do it more often.</p></div>
+   <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h2>🩸 Period</h2>${ps&&PD().starts.length?`<p>Last: <b>${gfd(PD().starts[PD().starts.length-1])}</b> · cycle ~${ps.L} d</p>`:'<p class="muted small">You have not recorded a period.</p>'}<a class="btn alt sm" href="#period">Period calendar</a></div>
+    <div class="card"><h2>🤲 Breast self-exam</h2><p class="small">Once a month, a few days after your period: feel the whole breast and armpit with a flat hand, standing and lying down. Look in the mirror for changes in the skin or nipple.</p>${lastB?`<p class="small">Last: <b>${gfd(lastB)}</b></p>`:''}<button class="btn ${bseDue?'coral':'alt'} sm" data-a="gybse">✓ I did it today</button></div>
+    <div class="card"><h2>💬 Complaints</h2><p class="small">Record pain, discharge, bleeding or anything that worries you, so your doctor can see it.</p>${g.sym.length?`<p class="small">Last entry: <b>${gfd(g.sym.slice().sort((x,y)=>y.d.localeCompare(x.d))[0].d)}</b></p>`:''}<a class="btn alt sm" href="#gyn/symptoms">Record a complaint</a></div>
+    <div class="card"><h2>🔬 Recent tests</h2>${recent.length?`<div class="list small">${recent.map(x=>`<div class="item"><span>${(GY_TYPES[x.t]||GY_TYPES.other)[0]} ${(GY_TYPES[x.t]||GY_TYPES.other)[1]}</span><span>${gfd(x.d)}</span></div>`).join('')}</div>`:'<p class="muted small">None yet.</p>'}<a class="btn alt sm" href="#gyn/screen">All tests</a></div></div>
+   <p class="small muted" style="margin-top:12px">What you record here your gynecologist sees in your folder, if you have connected with them (More → My doctor).</p>`;
+};
+
 /* ================= Pregnancy tools ================= */
 const PT_LIST=[
  ['weeks','🗓','Week by week','Which tests, ultrasounds and vaccines happen and when'],
@@ -1411,6 +1500,7 @@ function shareSummary(){
     cycle:S.cycle,meds:S.meds,scans:S.scans.slice(-30),logs,lab:S.lab||null,
     period:{starts:P.starts.slice(-12),ends:P.ends,days:pdays,avgLen:ps.L,avgBleed:ps.B},
     preg:g.active?{lmp:g.lmp,vitals:(g.vitals||[]).slice(-40),contr:g.contr.filter(c=>c.s>Date.now()-864e5),kicks:g.kicks.slice(-10),cs:(g.cs||[]).filter(x=>x.e).slice(-20),h:g.h||'',w0:g.w0||''}:null,
+    gyn:S.gyn?{scr:GY().scr.slice(-60),sym:GY().sym.slice(-30),contra:GY().contra,hist:GY().hist,by:GY().by,bse:GY().bse.slice(-6)}:null,
     files:(S.files||[]).map(f=>({title:f.title,cat:f.cat,date:f.date,cycle:f.cycle}))};
 }
 let shareT=null;
@@ -1855,7 +1945,10 @@ document.addEventListener('click',e=>{
     if(a==='ppads')L.pads=Math.max(0,(L.pads||0)+(+el.dataset.v));
     if(a==='parr'){const arr=L[el.dataset.f]=L[el.dataset.f]||[];const i=arr.indexOf(el.dataset.v);i<0?arr.push(el.dataset.v):arr.splice(i,1)}
     save();render();return}
-  if(a==='mode'){e.preventDefault();S.mode=el.dataset.v;save();location.hash=S.mode==='preg'?'preg':'today';render();window.scrollTo(0,0);return}
+  if(a==='gyedit'){GY().editId=el.dataset.id;save();render();window.scrollTo(0,0);return}
+  if(a==='gyedcancel'){GY().editId=null;save();render();return}
+  if(a==='gybse'){const g=GY();if(!g.bse.includes(today()))g.bse.push(today());g.bse=g.bse.slice(-36);save();render();toast('Recorded 💜');return}
+  if(a==='mode'){e.preventDefault();S.mode=el.dataset.v;save();location.hash=S.mode==='preg'?'preg':S.mode==='gyn'?'gyn':'today';render();window.scrollTo(0,0);return}
   if(a==='xdel'){const arr=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);if(Array.isArray(arr)){const i=arr.findIndex(x=>x&&String(x[el.dataset.k])===el.dataset.v);if(i>=0&&confirm('Delete it?')){arr.splice(i,1);save();render();toast('Deleted')}}return}
   if(a==='labdelc'){const L=LAB(),r=labCur();if(r&&confirm('Delete the egg retrieval '+fmt(r.opu)+' with all embryos and its updates?')){L.recs=L.recs.filter(x=>x.id!==r.id);L.cur=L.recs.length?L.recs[L.recs.length-1].id:null;save();render()}return}
   if(a==='labupdel'){const r=labCur();if(r&&r.updates&&confirm('Delete the update?')){r.updates.splice(+el.dataset.i,1);save();render()}return}
@@ -1948,6 +2041,9 @@ document.addEventListener('submit',e=>{
   if(k==='bottle'){if(+v.ml>0)BB().feeds.push({s:Date.now(),e:Date.now(),type:'bottle',ml:+v.ml})}
   if(k==='pmood'){const a=PHQ.map((_,i)=>+v['p'+i]);BB().mood.push({date:today(),ans:a,d:a[0]+a[1],a:a[2]+a[3]});toast(a[0]+a[1]>=3||a[2]+a[3]>=3?'It is worth talking to your doctor or psychologist 💜':'Saved')}
   if(k==='lockset'){if(v.p1!==v.p2){toast('The PINs do not match');return}const salt=uid()+uid();sha(salt+v.p1).then(hh=>{localStorage.setItem(LOCKK,JSON.stringify({salt,hash:hh,len:v.p1.length}));toast('Lock turned on');render()});return}
+  if(k==='gyscr'){const g=GY();if(g.editId){const x=g.scr.find(z=>z.id===g.editId);if(x)Object.assign(x,{t:v.t,d:v.d,r:v.r||'',n:v.n||''});g.editId=null;toast('Saved')}else{g.scr.push({id:uid(),t:v.t,d:v.d,r:v.r||'',n:v.n||''});toast('Recorded')}g.addT=v.t}
+  if(k==='gysym'){const g=GY();const L=Object.keys(v).filter(x=>/^s\d+$/.test(x)).map(x=>v[x]);if(!L.length&&!v.n){toast('Choose at least one complaint');return}g.sym.push({id:uid(),d:v.d,s:L,lv:v.lv||'',n:v.n||''});g.sym=g.sym.slice(-200);toast('Recorded')}
+  if(k==='gyprof'){const g=GY();g.by=v.by||'';Object.assign(g.hist,{gr:v.gr,pa:v.pa,cs:v.cs,ab:v.ab,sm:v.sm,mp:v.mp,dx:v.dx,sx:v.sx,rx:v.rx,al:v.al,fh:v.fh});g.contra={m:v.cm||'',d:v.cd||''};toast('Saved');location.hash='gyn'}
   if(k==='pgfix'){const g=PG();let lmp='';if(v.m==='lmp')lmp=v.lmp;if(v.m==='edd'&&v.edd)lmp=addDays(v.edd,-280);if(v.m==='us'){const wk=parseInt(v.usw,10),dd=parseInt(v.usdd||'0',10);if(!v.usd||isNaN(wk)||wk<4||wk>42||dd<0||dd>6){toast('Check weeks (4 to 42) and days (0 to 6)');return}lmp=addDays(v.usd,-(wk*7+dd))}
     if(!lmp){toast('Fill in the date');return}if(lmp>today()){toast('The last period cannot be in the future');return}const ga=days(lmp,today());if(ga>300){toast('The date gives more than 42 weeks. Please check it.');return}
     g.lmp=lmp;g.active=true;g.editing=false;g.dated=v.m;toast('Dates updated: '+Math.floor(ga/7)+'+'+(ga%7)+' weeks')}
@@ -2220,11 +2316,12 @@ async function hkFlush(){if(HK_FLUSHING)return;HK_FLUSHING=true;try{const q=hkQu
   else if(q.length){if(hkApply(q)){save();render()}localStorage.removeItem('boc.hkq')}
  }catch(e){console.warn('hk',e)}HK_FLUSHING=false}
 /* ---------- Router ---------- */
-function render(){let r=route().split('/')[0];if(appMode()==='preg'&&(r==='today'||r==='')){r='preg'}const fn=V[r]||V.today;if(r!=='coach')clearTimeout(breathTimer);$('#app').innerHTML=fn();nav();if(r==='preg'||r==='baby')startTickers();else clearInterval(contrTick);if(route()==='preg/contr'){setTimeout(()=>{const c=document.querySelector('.contrCard');if(c)c.scrollIntoView({block:'start'});window.scrollBy(0,-70)},30)}if(r==='files')hydrateThumbs();if(r==='body')bleLive()}
+function render(){let r=route().split('/')[0];if(appMode()==='preg'&&(r==='today'||r==='')){r='preg'}if(appMode()==='gyn'&&(r==='today'||r==='')){r='gyn'}const fn=V[r]||V.today;if(r!=='coach')clearTimeout(breathTimer);$('#app').innerHTML=fn();nav();if(r==='preg'||r==='baby')startTickers();else clearInterval(contrTick);if(route()==='preg/contr'){setTimeout(()=>{const c=document.querySelector('.contrCard');if(c)c.scrollIntoView({block:'start'});window.scrollBy(0,-70)},30)}if(r==='files')hydrateThumbs();if(r==='body')bleLive()}
 window.addEventListener('hashchange',()=>{hkIngest();render();scrollTo(0,0)});
 if(!hkIngest()&&hkQueue().length)setTimeout(()=>{if(typeof firebase==='undefined')hkFlush()},8000);
 applyTheme();render();onboard();acct();fbInit();showLock();
 setInterval(tick,30000);tick();
+document.addEventListener('change',e=>{const el=e.target;if(el.matches&&el.matches('form[data-form="gyscr"] select[name="t"]')){const g=GY();g.addT=el.value;if(g.editId){const x=g.scr.find(z=>z.id===g.editId);if(x)x.t=el.value}save();render()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 </script>
 </body>
