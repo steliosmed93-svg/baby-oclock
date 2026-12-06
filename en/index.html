@@ -841,6 +841,7 @@ function tick(){
   if(!('Notification' in window)||Notification.permission!=='granted')return;
   const t=today(),now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());const tk=S.taken[t]||{};
   doses(t).forEach(x=>{const id=t+x.k;if(x.tm&&x.tm<=hm&&!tk[x.k]&&!S.notified[id]){S.notified[id]=1;save();notify('Time for: '+x.m.name,(x.m.dose||'')+' · '+x.tm)}});
+  (S.todos||[]).filter(x=>!x.done&&!x.hide&&x.date).forEach(x=>{[[7,'In one week'],[0,'Today']].forEach(([n,l])=>{const id='td'+x.tid+'_'+n;if(addDays(x.date,-n)<=t&&x.date>=t&&!S.notified[id]){S.notified[id]=1;save();notify('📌 '+l+': '+x.title,'From '+(x.from||'your doctor')+' · '+fmt(x.date))}})});
   if(S.cycle.trigger){const d=new Date(S.cycle.trigger),m=(d-now)/6e4,id='trig'+S.cycle.trigger;if(m<=30&&m>-5&&!S.notified[id]){S.notified[id]=1;save();notify('⏰ Trigger soon',fmtDT(S.cycle.trigger))}}
 }
 
@@ -1487,9 +1488,9 @@ function careStart(){
   CARE.unsub.push(ref.collection('inbox').orderBy('created','desc').limit(60).onSnapshot(s=>{
     const items=s.docs.map(d=>({id:d.id,...d.data()}));
     items.filter(i=>!i.read&&!CARE.seen.has(i.id)).forEach(i=>{CARE.seen.add(i.id);if(CARE.inbox.length)notify('New from '+(i.fromName||'your doctor'),INBOX_T[i.type]||'Message')});
-    CARE.inbox=items.filter(x=>!(S.inbHidden||[]).includes(x.id));if(['care','today'].includes(route().split('/')[0]))render();acct()},()=>{}));
+    todoSync(items);CARE.inbox=items.filter(x=>x.type!=='todo'&&!(S.inbHidden||[]).includes(x.id));if(['care','today','gyn','preg',''].includes(route().split('/')[0]))render();acct()},()=>{}));
 }
-const INBOX_T={lab:'🧬 Lab update',cheer:'💌 From partner',meds:'💊 Medication schedule',scan:'🔍 Ultrasound result',appt:'📅 Appointments',plan:'🗓 Cycle dates',msg:'✉️ Message'};
+const INBOX_T={todo:'📌 To do',lab:'🧬 Lab update',cheer:'💌 From partner',meds:'💊 Medication schedule',scan:'🔍 Ultrasound result',appt:'📅 Appointments',plan:'🗓 Cycle dates',msg:'✉️ Message'};
 const unread=()=>CARE.inbox.filter(i=>!i.read).length;
 function shareSummary(){
   const t=today(),logs={};Object.keys(S.logs).filter(d=>d>=addDays(t,-45)).forEach(d=>logs[d]=S.logs[d]);
@@ -1502,6 +1503,7 @@ function shareSummary(){
     preg:g.active?{lmp:g.lmp,vitals:(g.vitals||[]).slice(-40),contr:g.contr.filter(c=>c.s>Date.now()-864e5),kicks:g.kicks.slice(-10),cs:(g.cs||[]).filter(x=>x.e).slice(-20),h:g.h||'',w0:g.w0||''}:null,
     gyn:S.gyn?{scr:GY().scr.slice(-60),sym:GY().sym.slice(-30),contra:GY().contra,hist:GY().hist,by:GY().by,bse:GY().bse.slice(-6)}:null,
     files:(S.files||[]).map(f=>({title:f.title,cat:f.cat,date:f.date,cycle:f.cycle})),
+    todos:(S.todos||[]).map(x=>({tid:x.tid,done:!!x.done,hide:!!x.hide})),
     questions:(S.questions||[]).slice(-40).map(q=>({text:q.text,done:!!q.done,answer:q.answer||''})),
     adh:[...Array(14)].map((_,i)=>addDays(t,-i)).map(d=>{const a=doses(d),k=S.taken[d]||{};return {d,tot:a.length,tk:a.filter(x=>k[x.k]).length,miss:d<t?a.filter(x=>!k[x.k]).map(x=>x.m.name+(x.tm?' '+x.tm:'')):[]}}).filter(x=>x.tot),
     inj:(S.inj||[]).slice(-10).map(i=>({t:i.t,z:(ZONES.find(z=>z[0]===i.zone)||[])[1]||i.zone,med:i.med||''})),
@@ -1955,6 +1957,8 @@ document.addEventListener('click',e=>{
   if(a==='gyedcancel'){GY().editId=null;save();render();return}
   if(a==='gybse'){const g=GY();if(!g.bse.includes(today()))g.bse.push(today());g.bse=g.bse.slice(-36);save();render();toast('Recorded 💜');return}
   if(a==='mode'){e.preventDefault();S.mode=el.dataset.v;save();location.hash=S.mode==='preg'?'preg':S.mode==='gyn'?'gyn':'today';render();window.scrollTo(0,0);return}
+  if(a==='tddone'){const x=(S.todos||[]).find(z=>z.tid===el.dataset.id);if(x){x.done=!x.done;save();render()}return}
+  if(a==='tddel'){const x=(S.todos||[]).find(z=>z.tid===el.dataset.id);if(x&&confirm('Remove it from your list?')){x.hide=true;save();render();toast('Deleted')}return}
   if(a==='kdel'){const o=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);if(o&&el.dataset.v in o&&confirm('Delete this entry?')){delete o[el.dataset.v];save();render();toast('Deleted')}return}
   if(a==='idel'){const arr=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);const i=+el.dataset.i;if(Array.isArray(arr)&&arr[i]&&confirm('Delete it?')){arr.splice(i,1);save();render();toast('Deleted')}return}
   if(a==='xdel'){const arr=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);if(Array.isArray(arr)){const i=arr.findIndex(x=>x&&String(x[el.dataset.k])===el.dataset.v);if(i>=0&&confirm('Delete it?')){arr.splice(i,1);save();render();toast('Deleted')}}return}
@@ -2324,7 +2328,15 @@ async function hkFlush(){if(HK_FLUSHING)return;HK_FLUSHING=true;try{const q=hkQu
   else if(q.length){if(hkApply(q)){save();render()}localStorage.removeItem('boc.hkq')}
  }catch(e){console.warn('hk',e)}HK_FLUSHING=false}
 /* ---------- Router ---------- */
-function render(){let r=route().split('/')[0];if(appMode()==='preg'&&(r==='today'||r==='')){r='preg'}if(appMode()==='gyn'&&(r==='today'||r==='')){r='gyn'}const fn=V[r]||V.today;if(r!=='coach')clearTimeout(breathTimer);$('#app').innerHTML=fn();nav();if(r==='preg'||r==='baby')startTickers();else clearInterval(contrTick);if(route()==='preg/contr'){setTimeout(()=>{const c=document.querySelector('.contrCard');if(c)c.scrollIntoView({block:'start'});window.scrollBy(0,-70)},30)}if(r==='files')hydrateThumbs();if(r==='body')bleLive()}
+function todoSync(items){S.todos=S.todos||[];let ch=false;items.filter(i=>i.type==='todo'&&i.tid).forEach(i=>{let x=S.todos.find(z=>z.tid===i.tid);
+  if(i.removed){if(x){S.todos=S.todos.filter(z=>z.tid!==i.tid);ch=true}return}
+  if(!x){x={tid:i.tid,hide:false};S.todos.push(x);ch=true}
+  const nx={title:i.title,date:i.date||'',dDone:!!i.done,from:i.fromName||''};Object.keys(nx).forEach(k=>{if(x[k]!==nx[k]){x[k]=nx[k];ch=true}});if(x.dDone&&!x.done){x.done=true;ch=true}});
+  if(ch)save()}
+function todoCard(){const L=(S.todos||[]).filter(x=>!x.hide).sort((a,b)=>(a.done-b.done)||((a.date||'9999').localeCompare(b.date||'9999')));if(!L.length)return '';const t=today();
+  const rel=d=>{const n=days(t,d);return n===0?'today':n<0?'date has passed':n<60?'in '+n+' days':'in '+Math.round(n/30.4)+' months'};
+  return `<div class="card" style="border-left:4px solid var(--coral,#e0786b);margin-bottom:14px"><h3 style="margin:0 0 6px">📌 Your doctor noted this needs to be done</h3>${L.map(x=>`<div class="item" style="gap:8px;align-items:center"><span style="flex:1;${x.done?'text-decoration:line-through;opacity:.6':''}"><b>${esc(x.title)}</b>${x.date?`<br><span class="small ${!x.done&&x.date<t?'redt':'muted'}">${fmtL(x.date)} · ${rel(x.date)}</span>`:''}</span>${x.dDone?'':`<button class="btn ${x.done?'ghost':'alt'} sm" data-a="tddone" data-id="${x.tid}">${x.done?'↺':'✓ Done'}</button>`}<button class="btn ghost sm" data-a="tddel" data-id="${x.tid}" title="Delete" aria-label="Delete" style="padding:2px 8px">✕</button></div>`).join('')}<p class="small muted" style="margin:6px 0 0">I’ll remind you one week before and on the day.</p></div>`}
+function render(){let r=route().split('/')[0];if(appMode()==='preg'&&(r==='today'||r==='')){r='preg'}if(appMode()==='gyn'&&(r==='today'||r==='')){r='gyn'}const fn=V[r]||V.today;if(r!=='coach')clearTimeout(breathTimer);{let h=fn();if(['today','preg','gyn'].includes(r)&&!route().split('/')[1]&&(S.todos||[]).some(x=>!x.hide)){const k=h.indexOf('</h1>');h=k>=0?h.slice(0,k+5)+todoCard()+h.slice(k+5):todoCard()+h}$('#app').innerHTML=h}nav();if(r==='preg'||r==='baby')startTickers();else clearInterval(contrTick);if(route()==='preg/contr'){setTimeout(()=>{const c=document.querySelector('.contrCard');if(c)c.scrollIntoView({block:'start'});window.scrollBy(0,-70)},30)}if(r==='files')hydrateThumbs();if(r==='body')bleLive()}
 window.addEventListener('hashchange',()=>{hkIngest();render();scrollTo(0,0)});
 if(!hkIngest()&&hkQueue().length)setTimeout(()=>{if(typeof firebase==='undefined')hkFlush()},8000);
 applyTheme();render();onboard();acct();fbInit();showLock();
