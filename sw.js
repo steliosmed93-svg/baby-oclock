@@ -1,4 +1,4 @@
-const CACHE = 'baby-oclock-v39';
+const CACHE = 'baby-oclock-v40';
 const ASSETS = ['./', './index.html', './blog.js', './doctor.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './en/index.html'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -11,7 +11,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(e.request.mode === 'navigate' ? e.request : new Request(e.request, { cache: 'no-cache' })).then(r => {
       const copy = r.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
       return r;

@@ -2402,7 +2402,7 @@ if(!hkIngest()&&hkQueue().length)setTimeout(()=>{if(typeof firebase==='undefined
 applyTheme();render();onboard();acct();fbInit();showLock();
 setInterval(tick,30000);tick();
 document.addEventListener('change',e=>{const el=e.target;if(el.matches&&el.matches('form[data-form="gyscr"] select[name="t"]')){const g=GY();g.addT=el.value;if(g.editId){const x=g.scr.find(z=>z.id===g.editId);if(x)x.t=el.value}save();render()}});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)(window.__hadSW=!!navigator.serviceWorker.controller,navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__hadSW&&!window.__swr){window.__swr=1;location.reload()}}),navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})).catch(()=>{});
 </script>
 </body>
 </html>
