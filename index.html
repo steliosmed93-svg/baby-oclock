@@ -259,6 +259,7 @@ details.ex summary{font-weight:600}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="blog.js"></script>
 <script>
 /* ---------- Storage ---------- */
 const KEY='maziivf.v1';
@@ -347,6 +348,8 @@ const I={
 const TABS=[['today','Σήμερα'],['period','Περίοδος'],['cycle','Θεραπεία'],['meds','Φάρμακα'],['coach','Psy Coach'],['more','Άλλα']];
 const TABS_G=[['gyn','Γυναικολογικό'],['gyn/screen','Εξετάσεις'],['period','Περίοδος'],['gyn/symptoms','Ενοχλήματα'],['coach','Psy Coach'],['more','Άλλα']];
 const DESK_G=[['gyn','Γυναικολογικό'],['gyn/screen','Εξετάσεις'],['period','Περίοδος'],['gyn/symptoms','Ενοχλήματα'],['gyn/profile','Ιστορικό'],['coach','Psy Coach'],['more','Άλλα']];
+const TABS_W=[['well','Ευεξία'],['blog/psy','Ψυχολογία'],['blog/med','Υγεία'],['coach','Psy Coach'],['more','Άλλα']];
+const DESK_W=[['well','Ευεξία'],['blog/psy','Blog ψυχολογίας'],['blog/med','Blog μαιευτικής-γυναικολογίας'],['coach','Psy Coach'],['wellbeing','Check-in ευεξίας'],['more','Άλλα']];
 const TABS_P=[['preg','Εγκυμοσύνη'],['preg/contr','Συσπάσεις'],['preg/weeks','Εβδομάδες'],['preg/ex','Άσκηση'],['coach','Psy Coach'],['more','Άλλα']];
 const DESK_P=[['preg','Εγκυμοσύνη'],['preg/contr','Συσπάσεις & κινήσεις'],['preg/weeks','Εβδομάδα προς εβδομάδα'],['preg/ex','Άσκηση'],['preg/tips','Συστάσεις'],['coach','Psy Coach'],['more','Άλλα']];
 const DESK=[['today','Σήμερα'],['period','Περίοδος'],['cycle','Θεραπεία'],['meds','Φάρμακα'],['coach','Psy Coach'],['diary','Ημερολόγιο'],['body','Σώμα'],['more','Άλλα']];
@@ -379,7 +382,11 @@ const $=s=>document.querySelector(s);
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
 function appMode(){if(S.mode)return S.mode;return S.preg&&S.preg.active?'preg':'ivf'}
 function nav(){
-  const ms=$('#modeSw');if(ms){const m=appMode();ms.innerHTML=`<a href="#" data-a="mode" data-v="ivf" class="${m==='ivf'?'on':''}">🧪 <span class="ml">Εξωσωματική</span><span class="ms">IVF</span></a><a href="#" data-a="mode" data-v="preg" class="${m==='preg'?'on':''}">🤰 <span class="ml">Εγκυμοσύνη</span><span class="ms">Κύηση</span></a><a href="#" data-a="mode" data-v="gyn" class="${m==='gyn'?'on':''}">🩺 <span class="ml">Γυναικολογικό</span><span class="ms">Γυναικ.</span></a>`;}
+  const ms=$('#modeSw');if(ms){const m=appMode();ms.innerHTML=`<a href="#" data-a="mode" data-v="ivf" class="${m==='ivf'?'on':''}">🧪 <span class="ml">Εξωσωματική</span><span class="ms">IVF</span></a><a href="#" data-a="mode" data-v="preg" class="${m==='preg'?'on':''}">🤰 <span class="ml">Εγκυμοσύνη</span><span class="ms">Κύηση</span></a><a href="#" data-a="mode" data-v="gyn" class="${m==='gyn'?'on':''}">🩺 <span class="ml">Γυναικολογικό</span><span class="ms">Γυναικ.</span></a><a href="#" data-a="mode" data-v="well" class="${m==='well'?'on':''}">🌿 <span class="ml">Ευεξία</span><span class="ms">Ευεξία</span></a>`;}
+  if(appMode()==='well'){const full=route(),r0=full.split('/')[0];const ic={well:I.today,'blog/psy':I.coach,'blog/med':I.diary,coach:I.coach,more:I.more};
+    const on=k=>k===full||(k==='well'&&r0==='well')||(k.startsWith('blog/')&&r0==='blog'&&(full===k||(BLOGI(full.split('/')[1])||{}).cat===k.split('/')[1]))||(k==='more'&&!['well','blog','coach'].includes(r0));
+    $('#tabbar').innerHTML=TABS_W.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${ic[k]||I.today}<span>${l}</span></a>`).join('');
+    $('#deskNav').innerHTML=DESK_W.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}</a>`).join('');return;}
   if(appMode()==='gyn'){const full=route(),r0=full.split('/')[0];const ic={gyn:I.today,'gyn/screen':I.diary,period:I.period||I.today,'gyn/symptoms':I.diary,coach:I.coach,more:I.more};
     const on=k=>k===full||(k==='gyn'&&r0==='gyn'&&!TABS_G.some(t=>t[0]===full))||(k==='more'&&!['gyn','period','coach'].includes(r0));
     $('#tabbar').innerHTML=TABS_G.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${ic[k]||I.today}<span>${l}</span></a>`).join('');
@@ -389,7 +396,7 @@ function nav(){
     $('#tabbar').innerHTML=TABS_P.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${ic[k]||I.preg}<span>${l}</span></a>`).join('');
     $('#deskNav').innerHTML=DESK_P.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}</a>`).join('');return;}
   const r=route().split('/')[0];
-  const moreSet=['more','scans','learn','questions','clinic','settings','inject','report','diary','period','preg','care','files','lifestyle','wellbeing','psybook','after','negative','baby','privacy','terms','embryo','partner','body'];
+  const moreSet=['blog','more','scans','learn','questions','clinic','settings','inject','report','diary','period','preg','care','files','lifestyle','wellbeing','psybook','after','negative','baby','privacy','terms','embryo','partner','body'];
   const PGA=S.preg&&S.preg.active,sw=a=>a.map(x=>x[0]==='period'&&PGA?['preg','Εγκυμοσύνη']:x);
   $('#tabbar').innerHTML=sw(TABS).map(([k,l])=>`<a href="#${k}" class="${(k===r||(k==='more'&&moreSet.includes(r)&&!(k===r)&&!((PGA&&r==='preg')||(!PGA&&r==='period'))))?'on':''}">${I[k]}<span>${l}</span></a>`).join('');
   $('#deskNav').innerHTML=sw(DESK).map(([k,l])=>`<a href="#${k}" class="${k===r?'on':''}">${l}</a>`).join('');
@@ -606,6 +613,7 @@ V.more=()=>`
   <h1>Περισσότερα</h1>
   <div class="tiles">
    ${tile('care','🩺','var(--teal-soft)','Ο γιατρός μου'+(unread()?' ('+unread()+')':''),'Σύνδεση, μηνύματα, πρόγραμμα')}
+   ${tile('blog/psy','📖','var(--lilac-soft)','Blog'+(blogNew()?' ('+blogNew()+' νέα)':''),'Ψυχολογία, μαιευτική, γυναικολογία')}
    ${tile('embryo','🧬','var(--teal-soft)','Τα έμβρυά μου','Από τα ωάρια στις βλαστοκύστες')}
    ${tile('partner','👫','var(--lilac-soft)','Σύντροφος','Μαζί στη θεραπεία')}
    ${tile('files','📷','var(--gold-soft)','Οι εξετάσεις μου','Φωτογραφίες ανά κύκλο')}
@@ -841,6 +849,7 @@ function tick(){
   if(!('Notification' in window)||Notification.permission!=='granted')return;
   const t=today(),now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());const tk=S.taken[t]||{};
   doses(t).forEach(x=>{const id=t+x.k;if(x.tm&&x.tm<=hm&&!tk[x.k]&&!S.notified[id]){S.notified[id]=1;save();notify('Ώρα για: '+x.m.name,(x.m.dose||'')+' · '+x.tm)}});
+  blogAvail().forEach(a=>{const id='blog'+a.id;if(!S.notified[id]&&!(S.blog.read||{})[a.id]&&a.un===t){S.notified[id]=1;save();notify('📖 Νέο άρθρο για σένα',a.title)}});
   (S.todos||[]).filter(x=>!x.done&&!x.hide&&x.date).forEach(x=>{[[7,'Σε μία εβδομάδα'],[0,'Σήμερα']].forEach(([n,l])=>{const id='td'+x.tid+'_'+n;if(addDays(x.date,-n)<=t&&x.date>=t&&!S.notified[id]){S.notified[id]=1;save();notify('📌 '+l+': '+x.title,'Από '+(x.from||'τον γιατρό σου')+' · '+fmt(x.date))}})});
   if(S.cycle.trigger){const d=new Date(S.cycle.trigger),m=(d-now)/6e4,id='trig'+S.cycle.trigger;if(m<=30&&m>-5&&!S.notified[id]){S.notified[id]=1;save();notify('⏰ Trigger σε λίγο',fmtDT(S.cycle.trigger))}}
 }
@@ -1484,7 +1493,7 @@ const CARE={doctors:[],inbox:[],unsub:[],seen:new Set(),code:null};
 function careStop(){CARE.unsub.forEach(f=>{try{f()}catch(e){}});CARE.unsub=[];CARE.doctors=[];CARE.inbox=[]}
 function careStart(){
   careStop();if(!USER||!DB)return;if(S.partnerOf)partnerLoad(true);const ref=DB.collection('care').doc(USER.uid);
-  CARE.unsub.push(ref.collection('doctors').onSnapshot(s=>{CARE.doctors=s.docs.map(d=>({id:d.id,...d.data()}));if(['care','today'].includes(route().split('/')[0]))render();shareSync()},()=>{}));
+  CARE.unsub.push(ref.collection('doctors').onSnapshot(s=>{CARE.doctors=s.docs.map(d=>({id:d.id,...d.data()}));docAuto();if(['care','today'].includes(route().split('/')[0]))render();shareSync()},()=>{}));
   CARE.unsub.push(ref.collection('inbox').orderBy('created','desc').limit(60).onSnapshot(s=>{
     const items=s.docs.map(d=>({id:d.id,...d.data()}));
     items.filter(i=>!i.read&&!CARE.seen.has(i.id)).forEach(i=>{CARE.seen.add(i.id);if(CARE.inbox.length)notify('Νέο από '+(i.fromName||'τον γιατρό σου'),INBOX_T[i.type]||'Μήνυμα')});
@@ -1542,11 +1551,55 @@ async function inboxImport(id){
   save();try{await DB.collection('care').doc(USER.uid).collection('inbox').doc(id).update({imported:true,read:true})}catch(e){}
   toast('Προστέθηκε ✓');
 }
+
+/* ---------- Ο γιατρός (προεπιλογή) ---------- */
+const DOCTOR={uid:'RpOfTY4O8lQDQ9uMCzrd2ZR4pAv2',name:'Στυλιανός-Σέργιος Χατζηιωάννου',short:'Δρ Στυλιανός-Σέργιος Χατζηιωάννου',cred:'MD, MBA, MSc, MSc',phd:'PhD Candidate, Εξωσωματική Γονιμοποίηση',spec:'Ιατρός Μαιευτικής & Γυναικολογίας'};
+const docLinked=()=>CARE.doctors.some(d=>d.id===DOCTOR.uid);
+const docPromptOn=()=>!(S.care&&S.care.docAsked)&&!docLinked();
+async function docAuto(force){S.care=S.care||{share:true};if(!USER||!DB)return;if(docLinked()){if(S.care.autoReq){S.care.autoReq=null;save()}return}
+  if(!S.care.wantDoc)return;const r=S.care.autoReq;if(r&&r.exp>Date.now()+864e5&&!force)return;
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';for(let k=0;k<5;k++){const c=[...Array(6)].map(()=>A[Math.floor(Math.random()*A.length)]).join('');
+    try{await DB.collection('links').doc(c).set({patientUid:USER.uid,name:S.profile.name||USER.displayName||'',email:USER.email||'',exp:Date.now()+30*864e5,created:Date.now(),role:'doctor',forDoctor:DOCTOR.uid,auto:true});S.care.autoReq={c,exp:Date.now()+30*864e5,at:Date.now()};S.care.share=S.care.share!==false;save();render();return}catch(e){}}}
+function docCard(compact){const L=docLinked(),P=!L&&S.care&&S.care.wantDoc&&S.care.autoReq;
+  const head=`<div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap"><div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--coral,#e9775a),#c95a7a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;flex:none">ΣΧ</div><div><div class="small muted">Ο γιατρός σου</div><b style="font-size:1.05rem">${DOCTOR.short}</b><div class="small"><b>${DOCTOR.cred}</b> · ${DOCTOR.phd}</div><div class="small muted">${DOCTOR.spec}</div></div></div>`;
+  const st=L?`<p class="small" style="margin:10px 0 0;color:var(--teal,#2f8f83)"><b>✓ Είσαι συνδεδεμένη.</b> Ο γιατρός σου στέλνει οδηγίες, ραντεβού και εκκρεμότητες κατευθείαν εδώ${S.care&&S.care.share?' και βλέπει τις καταγραφές σου':''}.</p>`
+    :P?`<p class="small" style="margin:10px 0 0"><b>⏳ Το αίτημα στάλθηκε.</b> Η σύνδεση ολοκληρώνεται αυτόματα μόλις ο γιατρός ανοίξει τους φακέλους του.</p>`
+    :`<p class="small" style="margin:10px 0 6px">Με ένα πάτημα, ο γιατρός σου βλέπει όσα καταγράφεις (κύκλο, περίοδο, φάρμακα, εξετάσεις, εγκυμοσύνη) και σου στέλνει οδηγίες κατευθείαν στην εφαρμογή. Το προσωπικό ημερολόγιο και το Psy Coach μένουν πάντα ιδιωτικά. Μπορείς να το σταματήσεις όποτε θέλεις.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn coral" data-a="docyes">🩺 Σύνδεση με τον γιατρό μου</button>${compact?'<button class="btn ghost" data-a="docno">Όχι τώρα</button>':''}</div>${!USER?'<p class="small muted" style="margin:6px 0 0">Θα χρειαστεί να συνδεθείς με Google ή email.</p>':''}`;
+  return `<div class="card" style="margin-bottom:14px;border-left:4px solid var(--coral,#e9775a)">${head}${st}</div>`}
+
+/* ---------- Blog ευεξίας: ένα νέο άρθρο κάθε 3 ημέρες ---------- */
+const BLOG_EVERY=3;
+const BLOGI=id=>(window.BLOG||[]).find(a=>a.id===id);
+function blogInit(){S.blog=S.blog||{};if(!S.blog.start){S.blog.start=today();save()}S.blog.read=S.blog.read||{}}
+function blogAll(){blogInit();return (window.BLOG||[]).map((a,i)=>({...a,i,un:addDays(S.blog.start,i*BLOG_EVERY)}))}
+const blogAvail=()=>blogAll().filter(a=>a.un<=today());
+const blogNew=()=>blogAvail().filter(a=>!S.blog.read[a.id]).length;
+const BLOG_CAT={psy:['🧠','Ψυχολογία','var(--lilac-soft)'],med:['🩺','Μαιευτική & Γυναικολογία','var(--teal-soft)']};
+function blogItem(a){const r=S.blog.read[a.id],c=BLOG_CAT[a.cat];return `<a class="card" href="#blog/${a.id}" style="display:block;text-decoration:none;color:inherit;margin-bottom:10px"><div class="row between" style="gap:8px"><span class="pill" style="background:${c[2]}">${c[0]} ${c[1]}</span><span class="small muted">${a.mins}′ ανάγνωση${r?' · ✓ διαβάστηκε':' · <b style="color:var(--coral,#e9775a)">νέο</b>'}</span></div><h3 style="margin:8px 0 4px">${esc(a.title)}</h3><p class="small muted" style="margin:0">${esc(a.lead)}</p></a>`}
+function blogNext(){const n=blogAll().find(a=>a.un>today());return n?`<div class="card soft"><p class="small" style="margin:0">📅 Το επόμενο άρθρο έρχεται <b>${days(today(),n.un)===1?'αύριο':'σε '+days(today(),n.un)+' ημέρες'}</b> (${BLOG_CAT[n.cat][1]}). Θα σου στείλουμε ειδοποίηση.</p></div>`:''}
+V.well=()=>{blogInit();const av=blogAvail(),nw=av.filter(a=>!S.blog.read[a.id]),feat=nw[nw.length-1]||av[av.length-1];
+  return `<h1>Ευεξία</h1>${document.documentElement.lang==='en'?'<p class="small muted">Articles are currently available in Greek.</p>':''}
+  ${feat?`<div class="sectionTitle"><h2>${nw.length?'📖 Το άρθρο σου':'📖 Τελευταίο άρθρο'}</h2></div>${blogItem(feat)}`:''}
+  ${blogNext()}
+  <div class="tiles" style="margin-top:14px">
+   ${tile('blog/psy','🧠','var(--lilac-soft)','Blog ψυχολογίας',av.filter(a=>a.cat==='psy').length+' άρθρα')}
+   ${tile('blog/med','🩺','var(--teal-soft)','Blog μαιευτικής-γυναικολογίας',av.filter(a=>a.cat==='med').length+' άρθρα')}
+   ${tile('coach','🌱','var(--lilac-soft)','Psy Coach','Ασκήσεις, αναπνοές, σκέψεις')}
+   ${tile('wellbeing','📈','var(--gold-soft)','Check-in ευεξίας','Μία φορά τον μήνα')}
+  </div>
+  <div style="margin-top:14px">${docCard()}</div>`};
+V.blog=()=>{blogInit();const sub=route().split('/')[1]||'psy';const a=BLOGI(sub);
+  if(a){const x=blogAll().find(z=>z.id===a.id);if(x.un>today())return `<p><a href="#blog/${a.cat}" class="small">‹ Πίσω</a></p><div class="card"><p>Αυτό το άρθρο ξεκλειδώνεται στις ${fmt(x.un)}.</p></div>`;
+    if(!S.blog.read[a.id]){S.blog.read[a.id]=Date.now();save()}const c=BLOG_CAT[a.cat];
+    return `<p style="margin:0 0 6px"><a href="#blog/${a.cat}" class="small">‹ ${c[1]}</a></p><article class="card blogArt" style="line-height:1.6"><span class="pill" style="background:${c[2]}">${c[0]} ${c[1]}</span><h1 style="margin:10px 0 6px;font-size:1.5rem">${esc(a.title)}</h1><p class="small muted" style="margin:0 0 12px">${DOCTOR.short}, ${DOCTOR.cred} · ${a.mins}′ ανάγνωση</p><p style="font-size:1.05rem"><b>${esc(a.lead)}</b></p>${a.body}<p class="small muted" style="margin-top:16px;border-top:1px solid var(--line,#eee);padding-top:8px">Το άρθρο έχει ενημερωτικό χαρακτήρα και δεν αντικαθιστά την προσωπική ιατρική συμβουλή. Για ό,τι αφορά εσένα, ρώτα τον γιατρό σου.</p></article>`}
+  const cat=BLOG_CAT[sub]?sub:'psy',L=blogAvail().filter(x=>x.cat===cat).reverse();
+  return `<h1>${BLOG_CAT[cat][0]} ${cat==='psy'?'Blog ψυχολογίας':'Blog μαιευτικής-γυναικολογίας'}</h1><div class="row" style="gap:6px;margin-bottom:12px"><a class="btn ${cat==='psy'?'':'ghost'} sm" href="#blog/psy">🧠 Ψυχολογία</a><a class="btn ${cat==='med'?'':'ghost'} sm" href="#blog/med">🩺 Μαιευτική & Γυναικολογία</a></div>
+  ${L.length?L.map(blogItem).join(''):'<p class="muted">Το πρώτο άρθρο αυτής της κατηγορίας έρχεται σύντομα.</p>'}${blogNext()}`};
 V.care=()=>{
   S.care=S.care||{share:true};
-  if(!USER)return `<h1>Ο γιατρός μου</h1><div class="grid g2"><div class="card coachHero"><span class="pill">🩺 Σύνδεση με γιατρό</span><h2 style="margin-top:10px">Ο γιατρός σου στέλνει, εσύ τα βλέπεις αμέσως</h2><p>Πρόγραμμα φαρμάκων, αποτελέσματα υπερήχων, ημερομηνίες και μηνύματα, κατευθείαν στην εφαρμογή σου. Και ο γιατρός βλέπει τις καταγραφές σου, μόνο αν το επιτρέψεις.</p></div><div class="card"><p>Για να συνδεθείς με τον γιατρό σου χρειάζεται πρώτα λογαριασμός (με Google ή με email).</p><button class="btn" data-a="signin">Σύνδεση ή δημιουργία λογαριασμού</button></div></div>`;
+  if(!USER)return `<h1>Ο γιατρός μου</h1>${docCard()}<div class="grid g2"><div class="card coachHero"><span class="pill">🩺 Σύνδεση με γιατρό</span><h2 style="margin-top:10px">Ο γιατρός σου στέλνει, εσύ τα βλέπεις αμέσως</h2><p>Πρόγραμμα φαρμάκων, αποτελέσματα υπερήχων, ημερομηνίες και μηνύματα, κατευθείαν στην εφαρμογή σου. Και ο γιατρός βλέπει τις καταγραφές σου, μόνο αν το επιτρέψεις.</p></div><div class="card"><p>Για να συνδεθείς με τον γιατρό σου χρειάζεται πρώτα λογαριασμός (με Google ή με email).</p><button class="btn" data-a="signin">Σύνδεση ή δημιουργία λογαριασμού</button></div></div>`;
   const lc=S.care.lastCode&&S.care.lastCode.exp>Date.now()?S.care.lastCode:null;
-  return `<h1>Ο γιατρός μου</h1>
+  return `<h1>Ο γιατρός μου</h1>${docCard()}
   <div class="grid g2">
    <div class="card"><h2>Σύνδεση με νέο γιατρό</h2>
     ${lc?`<p class="small muted">Δώσε αυτόν τον κωδικό στον γιατρό σου (ισχύει έως ${fmt(ymd(new Date(lc.exp)))}):</p><div class="codebox">${lc.c}</div>
@@ -1956,9 +2009,12 @@ document.addEventListener('click',e=>{
   if(a==='gyedit'){GY().editId=el.dataset.id;save();render();window.scrollTo(0,0);return}
   if(a==='gyedcancel'){GY().editId=null;save();render();return}
   if(a==='gybse'){const g=GY();if(!g.bse.includes(today()))g.bse.push(today());g.bse=g.bse.slice(-36);save();render();toast('Καταγράφηκε 💜');return}
-  if(a==='mode'){e.preventDefault();S.mode=el.dataset.v;save();location.hash=S.mode==='preg'?'preg':S.mode==='gyn'?'gyn':'today';render();window.scrollTo(0,0);return}
+  if(a==='mode'){e.preventDefault();S.mode=el.dataset.v;save();location.hash=S.mode==='preg'?'preg':S.mode==='gyn'?'gyn':S.mode==='well'?'well':'today';render();window.scrollTo(0,0);return}
   if(a==='tddone'){const x=(S.todos||[]).find(z=>z.tid===el.dataset.id);if(x){x.done=!x.done;save();render()}return}
   if(a==='tddel'){const x=(S.todos||[]).find(z=>z.tid===el.dataset.id);if(x&&confirm('Να διαγραφεί από τη λίστα σου;')){x.hide=true;save();render();toast('Διαγράφηκε')}return}
+  if(a==='docyes'){S.care=S.care||{share:true};S.care.wantDoc=true;S.care.docAsked=true;save();if(!USER){toast('Δημιούργησε πρώτα λογαριασμό ή συνδέσου');signIn();return}docAuto(true);render();return}
+  if(a==='docno'){S.care=S.care||{share:true};S.care.docAsked=true;save();render();return}
+  if(a==='blogread'){S.blog.read[el.dataset.id]=Date.now();save();render();toast('Σημειώθηκε ως διαβασμένο');return}
   if(a==='kdel'){const o=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);if(o&&el.dataset.v in o&&confirm('Να διαγραφεί η καταγραφή;')){delete o[el.dataset.v];save();render();toast('Διαγράφηκε')}return}
   if(a==='idel'){const arr=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);const i=+el.dataset.i;if(Array.isArray(arr)&&arr[i]&&confirm('Να διαγραφεί;')){arr.splice(i,1);save();render();toast('Διαγράφηκε')}return}
   if(a==='xdel'){const arr=el.dataset.p.split('.').reduce((o,k)=>o&&o[k],S);if(Array.isArray(arr)){const i=arr.findIndex(x=>x&&String(x[el.dataset.k])===el.dataset.v);if(i>=0&&confirm('Να διαγραφεί;')){arr.splice(i,1);save();render();toast('Διαγράφηκε')}}return}
@@ -2336,7 +2392,7 @@ function todoSync(items){S.todos=S.todos||[];let ch=false;items.filter(i=>i.type
 function todoCard(){const L=(S.todos||[]).filter(x=>!x.hide).sort((a,b)=>(a.done-b.done)||((a.date||'9999').localeCompare(b.date||'9999')));if(!L.length)return '';const t=today();
   const rel=d=>{const n=days(t,d);return n===0?'σήμερα':n<0?'πέρασε η ημερομηνία':n<60?'σε '+n+' ημέρες':'σε '+Math.round(n/30.4)+' μήνες'};
   return `<div class="card" style="border-left:4px solid var(--coral,#e0786b);margin-bottom:14px"><h3 style="margin:0 0 6px">📌 Ο γιατρός σου σημείωσε να γίνει</h3>${L.map(x=>`<div class="item" style="gap:8px;align-items:center"><span style="flex:1;${x.done?'text-decoration:line-through;opacity:.6':''}"><b>${esc(x.title)}</b>${x.date?`<br><span class="small ${!x.done&&x.date<t?'redt':'muted'}">${fmtL(x.date)} · ${rel(x.date)}</span>`:''}</span>${x.dDone?'':`<button class="btn ${x.done?'ghost':'alt'} sm" data-a="tddone" data-id="${x.tid}">${x.done?'↺':'✓ Έγινε'}</button>`}<button class="btn ghost sm" data-a="tddel" data-id="${x.tid}" title="Διαγραφή" aria-label="Διαγραφή" style="padding:2px 8px">✕</button></div>`).join('')}<p class="small muted" style="margin:6px 0 0">Θα σου θυμίσω μία εβδομάδα πριν και την ημέρα.</p></div>`}
-function render(){let r=route().split('/')[0];if(appMode()==='preg'&&(r==='today'||r==='')){r='preg'}if(appMode()==='gyn'&&(r==='today'||r==='')){r='gyn'}const fn=V[r]||V.today;if(r!=='coach')clearTimeout(breathTimer);{let h=fn();if(['today','preg','gyn'].includes(r)&&!route().split('/')[1]&&(S.todos||[]).some(x=>!x.hide)){const k=h.indexOf('</h1>');h=k>=0?h.slice(0,k+5)+todoCard()+h.slice(k+5):todoCard()+h}$('#app').innerHTML=h}nav();if(r==='preg'||r==='baby')startTickers();else clearInterval(contrTick);if(route()==='preg/contr'){setTimeout(()=>{const c=document.querySelector('.contrCard');if(c)c.scrollIntoView({block:'start'});window.scrollBy(0,-70)},30)}if(r==='files')hydrateThumbs();if(r==='body')bleLive()}
+function render(){let r=route().split('/')[0];if(appMode()==='preg'&&(r==='today'||r==='')){r='preg'}if(appMode()==='gyn'&&(r==='today'||r==='')){r='gyn'}if(appMode()==='well'&&(r==='today'||r==='')){r='well'}const fn=V[r]||V.today;if(r!=='coach')clearTimeout(breathTimer);{let h=fn();if(['today','preg','gyn'].includes(r)&&!route().split('/')[1]&&docPromptOn()){const k=h.indexOf('</h1>');h=k>=0?h.slice(0,k+5)+docCard(true)+h.slice(k+5):docCard(true)+h}if(['today','preg','gyn','well'].includes(r)&&!route().split('/')[1]&&(S.todos||[]).some(x=>!x.hide)){const k=h.indexOf('</h1>');h=k>=0?h.slice(0,k+5)+todoCard()+h.slice(k+5):todoCard()+h}$('#app').innerHTML=h}nav();if(r==='preg'||r==='baby')startTickers();else clearInterval(contrTick);if(route()==='preg/contr'){setTimeout(()=>{const c=document.querySelector('.contrCard');if(c)c.scrollIntoView({block:'start'});window.scrollBy(0,-70)},30)}if(r==='files')hydrateThumbs();if(r==='body')bleLive()}
 window.addEventListener('hashchange',()=>{hkIngest();render();scrollTo(0,0)});
 if(!hkIngest()&&hkQueue().length)setTimeout(()=>{if(typeof firebase==='undefined')hkFlush()},8000);
 applyTheme();render();onboard();acct();fbInit();showLock();
