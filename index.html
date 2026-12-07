@@ -1706,9 +1706,12 @@ V.psybook=()=>`<h1>Ραντεβού με ψυχολόγο</h1>
   <div><label>Τρόπος</label><select name="mode"><option>Online</option><option>Δια ζώσης</option></select></div>
   <div><label>Προτιμώμενες ημέρες</label><input name="days" placeholder="π.χ. Τρίτη ή Πέμπτη"></div><div><label>Προτιμώμενη ώρα</label><input name="hours" placeholder="π.χ. μετά τις 18:00"></div></div>
   <label>Τι θα ήθελες να συζητήσετε (προαιρετικό)</label><textarea name="note"></textarea>
-  <p class="small" style="margin:12px 0 0">Το αίτημα πηγαίνει απευθείας στη <b>${VARVARA.name}</b> (<a href="mailto:${VARVARA.email}">${VARVARA.email}</a>).</p>
-  <button class="btn" style="margin-top:12px">📧 Αποστολή αιτήματος</button></form>
-  <p class="small muted" style="margin-top:8px">Ανοίγει το email σου με έτοιμο μήνυμα. Όταν κλείσεις ραντεβού, πρόσθεσέ το στα <a href="#cycle">Ραντεβού</a> για υπενθύμιση.</p></div></div>`;
+  <div class="fields two"><div><label>Το όνομά σου</label><input name="name" required value="${esc(S.profile.name||(USER&&USER.displayName)||'')}"></div><div><label>Τηλέφωνο</label><input name="phone" type="tel" value="${esc(S.profile.phone||'')}"></div></div>
+  <label>Το email σου (για να σου απαντήσει)</label><input name="from" type="email" required value="${esc((USER&&USER.email)||S.profile.email||'')}">
+  <p class="small" style="margin:12px 0 0">Το αίτημα στέλνεται απευθείας στη <b>${VARVARA.name}</b> (${VARVARA.email}).</p>
+  <button class="btn" id="psySend" style="margin-top:12px">📧 Αποστολή αιτήματος</button></form>
+  <div id="psyDone"></div>
+  <p class="small muted" style="margin-top:8px">Η Βαρβάρα θα σου απαντήσει στο email ή στο τηλέφωνό σου. Όταν κλείσεις ραντεβού, πρόσθεσέ το στα <a href="#cycle">Ραντεβού</a> για υπενθύμιση.</p></div></div>`;
 
 /* ---------- Μετά το αποτέλεσμα ---------- */
 V.after=()=>`<h1>Μετά το αποτέλεσμα</h1><div class="grid g2">
@@ -2107,7 +2110,17 @@ document.addEventListener('submit',e=>{
   if(k==='wb'){const ans=[];const sc={};WB.forEach(([d,qs],di)=>{const a=qs.map((_,qi)=>+v['q'+di+'_'+qi]);ans.push(...a);sc[d]=Math.round(a.reduce((x,y)=>x+y,0)/a.length*25)});const total=Math.round(Object.values(sc).reduce((x,y)=>x+y,0)/4);S.coach.wb=S.coach.wb||[];S.coach.wb.push({date:today(),ans,sc,total});toast('Αποθηκεύτηκε')}
   if(k==='exlog'){const g=PG();g.exlog=g.exlog||[];g.exlog.push({id:uid(),d:today(),t:v.t,m:v.m});g.exlog=g.exlog.filter(x=>x.d>=addDays(today(),-60));toast('Καταγράφηκε 💪')}
   if(k==='pgw0'){const g=PG();g.h=v.h;g.w0=v.w0;toast('Αποθηκεύτηκε')}
-  if(k==='psybook'){v.email=VARVARA.email;const body='Καλησπέρα σας,\n\nθα ήθελα να κλείσω ραντεβού.\n\nΕίδος: '+v.who+'\nΤρόπος: '+v.mode+'\nΠροτιμώμενες ημέρες: '+(v.days||'-')+'\nΠροτιμώμενη ώρα: '+(v.hours||'-')+(v.note?'\n\n'+v.note:'')+'\n\n'+(S.profile.name||'')+(S.profile.phone?'\nΤηλ.: '+S.profile.phone:'')+'\n\n(μέσω της εφαρμογής Baby O’Clock)';mailGo(v.email||'','Αίτημα ραντεβού'+(S.profile.name?': '+S.profile.name:''),body);return}
+  if(k==='psybook'){S.profile.name=S.profile.name||v.name;S.profile.phone=v.phone||S.profile.phone;S.profile.email=v.from||S.profile.email;save();
+    const btn=$('#psySend');if(btn){btn.disabled=true;btn.textContent='Αποστολή…'}
+    const data={_subject:'Αίτημα ραντεβού (Baby O’Clock): '+(v.name||''),_template:'table',_captcha:'false',_replyto:v.from,'Όνομα':v.name,'Email':v.from,'Τηλέφωνο':v.phone||'-','Είδος':v.who,'Τρόπος':v.mode,'Προτιμώμενες ημέρες':v.days||'-','Προτιμώμενη ώρα':v.hours||'-','Θέμα':v.note||'-','Πηγή':'Εφαρμογή Baby O’Clock'};
+    fetch('https://formsubmit.co/ajax/'+VARVARA.email,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)}).then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{
+      if(!ok||String(j.success)!=='true')throw new Error(j.message||'fail');
+      S.psyReqs=(S.psyReqs||[]).concat([{t:Date.now(),who:v.who,mode:v.mode}]);save();toast('Το αίτημα στάλθηκε ✓');
+      const d=$('#psyDone');if(d)d.innerHTML=`<div class="card soft" style="margin-top:10px"><b>✓ Το αίτημά σου στάλθηκε στη Βαρβάρα.</b><p class="small" style="margin:4px 0 0">Θα σου απαντήσει στο ${esc(v.from)}${v.phone?' ή στο '+esc(v.phone):''}.</p></div>`;if(btn){btn.textContent='✓ Στάλθηκε';}
+    }).catch(err=>{if(btn){btn.disabled=false;btn.textContent='📧 Αποστολή αιτήματος'}
+      const body='Καλησπέρα σας,\n\nθα ήθελα να κλείσω ραντεβού.\n\nΕίδος: '+v.who+'\nΤρόπος: '+v.mode+'\nΠροτιμώμενες ημέρες: '+(v.days||'-')+'\nΠροτιμώμενη ώρα: '+(v.hours||'-')+(v.note?'\n\n'+v.note:'')+'\n\n'+(v.name||'')+(v.phone?'\nΤηλ.: '+v.phone:'')+'\n\n(μέσω της εφαρμογής Baby O’Clock)';
+      toast('Δεν στάλθηκε αυτόματα. Ανοίγει το email σου.');mailGo(VARVARA.email,'Αίτημα ραντεβού'+(v.name?': '+v.name:''),body);});
+    return}
   if(k==='vital'){const g=PG();g.vitals=g.vitals||[];if(!v.w&&!v.sys&&!v.glu){toast('Συμπλήρωσε τουλάχιστον μία μέτρηση');return}g.vitals.push({id:uid(),...v});const fl=vitFlag(v);toast(fl.length?'Αποθηκεύτηκε: δες την ειδοποίηση':'Αποθηκεύτηκε');if(fl.some(x=>x[0]==='red'))notify('⚠️ Μέτρηση εκτός ορίων',fl[0][1])}
   if(k==='babyset'){const b=BB();b.born=v.born;b.name=v.name||'';toast('Συγχαρητήρια! 💜')}
   if(k==='bottle'){if(+v.ml>0)BB().feeds.push({s:Date.now(),e:Date.now(),type:'bottle',ml:+v.ml})}
