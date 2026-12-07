@@ -659,11 +659,11 @@ V.learn=()=>`
   </div>`;
 
 /* ---------- Fertility Psy Coach ---------- */
-const VARVARA={name:'Βαρβάρα Παπασιδέρη',role:'Ψυχολόγος · Fertility coach',tiktok:'https://www.tiktok.com/@ask.varvara.psy',tiktokH:'@ask.varvara.psy',ig:'https://www.instagram.com/varvara_papasideri/',igH:'@varvara_papasideri'};
+const VARVARA={email:'ask.varvara.psy@gmail.com',name:'Βαρβάρα Παπασιδέρη',role:'Ψυχολόγος · Fertility coach',tiktok:'https://www.tiktok.com/@ask.varvara.psy',tiktokH:'@ask.varvara.psy',ig:'https://www.instagram.com/varvara_papasideri/',igH:'@varvara_papasideri'};
 const TT_IC='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.6V9a7.3 7.3 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>';
 const IG_IC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
 const socialBtns=(cls='')=>`<a class="btn ${cls}" href="${VARVARA.tiktok}" target="_blank" rel="noopener">${TT_IC} TikTok ${VARVARA.tiktokH}</a><a class="btn ${cls}" href="${VARVARA.ig}" target="_blank" rel="noopener">${IG_IC} Instagram ${VARVARA.igH}</a>`;
-const varvaraCard=()=>`<div class="card vcard"><div class="row" style="align-items:flex-start;gap:14px"><span class="vav">ΒΠ</span><div style="flex:1;min-width:200px"><span class="pill lilac">Η Fertility Psy Coach σου</span><h2 style="margin-top:8px">${VARVARA.name}</h2><p class="muted small" style="margin-top:-4px">${VARVARA.role}</p><p>Η Βαρβάρα βοηθά γυναίκες και ζευγάρια να περάσουν τη διαδρομή της γονιμότητας με λιγότερο άγχος και περισσότερη σύνδεση. Ακολούθησέ την για καθημερινές ιδέες, ασκήσεις και στήριξη.</p><div class="row">${socialBtns('lil')}</div></div></div></div>`;
+const varvaraCard=()=>`<div class="card vcard"><div class="row" style="align-items:flex-start;gap:14px"><span class="vav">ΒΠ</span><div style="flex:1;min-width:200px"><span class="pill lilac">Η Fertility Psy Coach σου</span><h2 style="margin-top:8px">${VARVARA.name}</h2><p class="muted small" style="margin-top:-4px">${VARVARA.role}</p><p>Η Βαρβάρα βοηθά γυναίκες και ζευγάρια να περάσουν τη διαδρομή της γονιμότητας με λιγότερο άγχος και περισσότερη σύνδεση. Ακολούθησέ την για καθημερινές ιδέες, ασκήσεις και στήριξη.</p><div class="row"><a class="btn lil" href="#psybook">📅 Ραντεβού με τη Βαρβάρα</a>${socialBtns('lil')}</div><p class="small muted" style="margin:8px 0 0">✉️ <a href="mailto:${VARVARA.email}">${VARVARA.email}</a></p></div></div></div>`;
 
 const EX={
  // ---- για εσένα ----
@@ -1005,7 +1005,7 @@ let lastReport=null;
 function reportOpts(){const f=document.querySelector('form[data-form=report]');if(!f)return null;const fd=new FormData(f);const o={to:fd.get('to'),email:fd.get('email'),days:fd.get('days'),msg:fd.get('msg')};RSEC.forEach(([k])=>o[k]=fd.get(k)==='on');return o}
 function refreshReport(){const o=reportOpts();if(!o)return;lastReport=buildReport(o);const p=$('#rprev');if(p)p.value=lastReport.text;const n=$('#rlen');if(n)n.textContent=lastReport.text.length>1800?'Το κείμενο είναι μεγάλο: αν το email κοπεί, χρησιμοποίησε «Κοινοποίηση αρχείου» ή «Εκτύπωση / PDF».':''}
 V.report=()=>{
-  const to=(route().split('/')[1])||'gyn';const c=S.clinic;const em=to==='psy'?(c.psyEmail||''):to==='gyn'?(c.email||''):'';
+  const to=(route().split('/')[1])||'gyn';const c=S.clinic;const em=to==='psy'?(c.psyEmail||VARVARA.email):to==='gyn'?(c.email||''):'';
   const def=k=>{const s=RSEC.find(x=>x[0]===k)[2];return to==='gyn'?s.includes('g'):to==='psy'?s.includes('p'):s!=='x'};
   setTimeout(refreshReport,0);
   return `<h1>Αποστολή σε γιατρό ή ψυχολόγο</h1><p class="muted">Διάλεξε τι θέλεις να μοιραστείς. Εσύ αποφασίζεις τι στέλνεις και σε ποιον.</p>
@@ -1706,7 +1706,7 @@ V.psybook=()=>`<h1>Ραντεβού με ψυχολόγο</h1>
   <div><label>Τρόπος</label><select name="mode"><option>Online</option><option>Δια ζώσης</option></select></div>
   <div><label>Προτιμώμενες ημέρες</label><input name="days" placeholder="π.χ. Τρίτη ή Πέμπτη"></div><div><label>Προτιμώμενη ώρα</label><input name="hours" placeholder="π.χ. μετά τις 18:00"></div></div>
   <label>Τι θα ήθελες να συζητήσετε (προαιρετικό)</label><textarea name="note"></textarea>
-  <label>Email ψυχολόγου</label><input type="email" name="email" value="${esc(S.clinic.psyEmail||'')}" placeholder="email ψυχολόγου">
+  <p class="small" style="margin:12px 0 0">Το αίτημα πηγαίνει απευθείας στη <b>${VARVARA.name}</b> (<a href="mailto:${VARVARA.email}">${VARVARA.email}</a>).</p>
   <button class="btn" style="margin-top:12px">📧 Αποστολή αιτήματος</button></form>
   <p class="small muted" style="margin-top:8px">Ανοίγει το email σου με έτοιμο μήνυμα. Όταν κλείσεις ραντεβού, πρόσθεσέ το στα <a href="#cycle">Ραντεβού</a> για υπενθύμιση.</p></div></div>`;
 
@@ -2107,7 +2107,7 @@ document.addEventListener('submit',e=>{
   if(k==='wb'){const ans=[];const sc={};WB.forEach(([d,qs],di)=>{const a=qs.map((_,qi)=>+v['q'+di+'_'+qi]);ans.push(...a);sc[d]=Math.round(a.reduce((x,y)=>x+y,0)/a.length*25)});const total=Math.round(Object.values(sc).reduce((x,y)=>x+y,0)/4);S.coach.wb=S.coach.wb||[];S.coach.wb.push({date:today(),ans,sc,total});toast('Αποθηκεύτηκε')}
   if(k==='exlog'){const g=PG();g.exlog=g.exlog||[];g.exlog.push({id:uid(),d:today(),t:v.t,m:v.m});g.exlog=g.exlog.filter(x=>x.d>=addDays(today(),-60));toast('Καταγράφηκε 💪')}
   if(k==='pgw0'){const g=PG();g.h=v.h;g.w0=v.w0;toast('Αποθηκεύτηκε')}
-  if(k==='psybook'){S.clinic.psyEmail=v.email||S.clinic.psyEmail;save();const body='Καλησπέρα σας,\n\nθα ήθελα να κλείσω ραντεβού.\n\nΕίδος: '+v.who+'\nΤρόπος: '+v.mode+'\nΠροτιμώμενες ημέρες: '+(v.days||'-')+'\nΠροτιμώμενη ώρα: '+(v.hours||'-')+(v.note?'\n\n'+v.note:'')+'\n\n'+(S.profile.name||'')+(S.profile.phone?'\nΤηλ.: '+S.profile.phone:'')+'\n\n(μέσω της εφαρμογής Baby O’Clock)';mailGo(v.email||'','Αίτημα ραντεβού'+(S.profile.name?': '+S.profile.name:''),body);return}
+  if(k==='psybook'){v.email=VARVARA.email;const body='Καλησπέρα σας,\n\nθα ήθελα να κλείσω ραντεβού.\n\nΕίδος: '+v.who+'\nΤρόπος: '+v.mode+'\nΠροτιμώμενες ημέρες: '+(v.days||'-')+'\nΠροτιμώμενη ώρα: '+(v.hours||'-')+(v.note?'\n\n'+v.note:'')+'\n\n'+(S.profile.name||'')+(S.profile.phone?'\nΤηλ.: '+S.profile.phone:'')+'\n\n(μέσω της εφαρμογής Baby O’Clock)';mailGo(v.email||'','Αίτημα ραντεβού'+(S.profile.name?': '+S.profile.name:''),body);return}
   if(k==='vital'){const g=PG();g.vitals=g.vitals||[];if(!v.w&&!v.sys&&!v.glu){toast('Συμπλήρωσε τουλάχιστον μία μέτρηση');return}g.vitals.push({id:uid(),...v});const fl=vitFlag(v);toast(fl.length?'Αποθηκεύτηκε: δες την ειδοποίηση':'Αποθηκεύτηκε');if(fl.some(x=>x[0]==='red'))notify('⚠️ Μέτρηση εκτός ορίων',fl[0][1])}
   if(k==='babyset'){const b=BB();b.born=v.born;b.name=v.name||'';toast('Συγχαρητήρια! 💜')}
   if(k==='bottle'){if(+v.ml>0)BB().feeds.push({s:Date.now(),e:Date.now(),type:'bottle',ml:+v.ml})}
