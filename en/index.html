@@ -1572,7 +1572,7 @@ function docCard(compact){const L=docLinked(),P=!L&&S.care&&S.care.wantDoc&&S.ca
 const BLOG_EVERY=3;
 const BLOGI=id=>(window.BLOG||[]).find(a=>a.id===id);
 function blogInit(){S.blog=S.blog||{};if(!S.blog.start){S.blog.start=today();save()}S.blog.read=S.blog.read||{}}
-function blogAll(){blogInit();return (window.BLOG||[]).map((a,i)=>({...a,i,un:addDays(S.blog.start,i*BLOG_EVERY)}))}
+function blogAll(){blogInit();let k=0;return (window.BLOG||[]).map((a,i)=>({...a,i,un:a.pub?a.pub:addDays(S.blog.start,(k++)*BLOG_EVERY)}))}
 const blogAvail=()=>blogAll().filter(a=>a.un<=today());
 const blogNew=()=>blogAvail().filter(a=>!S.blog.read[a.id]).length;
 const BLOG_TOPICS={med:[['prolipsi','🛡️ Prevention'],['kyklos','🩸 Cycle & hormones'],['gonimotita','🌱 Fertility & IVF'],['egkymosyni','🤰 Pregnancy'],['loimokseis','🦠 Infections'],['gynaikologika','🩺 Gynaecological conditions']],psy:[['agxos','😮‍💨 Anxiety & stress'],['synaisthimata','💭 Feelings'],['aytoektimisi','💛 Self-esteem'],['sxeseis','👫 Relationships & sexuality'],['penthos','🕊️ Loss & grief'],['mitrotita','👶 Motherhood'],['ypnos','🌙 Sleep'],['aytofrontida','🌿 Self-care']]};
