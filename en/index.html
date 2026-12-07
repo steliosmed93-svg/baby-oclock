@@ -1706,9 +1706,12 @@ V.psybook=()=>`<h1>Appointment with a psychologist</h1>
   <div><label>Mode</label><select name="mode"><option>Online</option><option>In person</option></select></div>
   <div><label>Preferred days</label><input name="days" placeholder="e.g. Tuesday or Thursday"></div><div><label>Preferred time</label><input name="hours" placeholder="e.g. after 18:00"></div></div>
   <label>What you would like to discuss (optional)</label><textarea name="note"></textarea>
-  <p class="small" style="margin:12px 0 0">Your request goes directly to <b>${VARVARA.name}</b> (<a href="mailto:${VARVARA.email}">${VARVARA.email}</a>).</p>
-  <button class="btn" style="margin-top:12px">📧 Send request</button></form>
-  <p class="small muted" style="margin-top:8px">Opens your email with a ready message. When you book an appointment, add it to <a href="#cycle">Appointments</a> for a reminder.</p></div></div>`;
+  <div class="fields two"><div><label>Your name</label><input name="name" required value="${esc(S.profile.name||(USER&&USER.displayName)||'')}"></div><div><label>Phone</label><input name="phone" type="tel" value="${esc(S.profile.phone||'')}"></div></div>
+  <label>Your email (so she can reply)</label><input name="from" type="email" required value="${esc((USER&&USER.email)||S.profile.email||'')}">
+  <p class="small" style="margin:12px 0 0">Your request goes directly to <b>${VARVARA.name}</b> (${VARVARA.email}).</p>
+  <button class="btn" id="psySend" style="margin-top:12px">📧 Send request</button></form>
+  <div id="psyDone"></div>
+  <p class="small muted" style="margin-top:8px">Varvara will reply by email or phone. Once you book, add it to <a href="#cycle">Appointments</a> for a reminder.</p></div></div>`;
 
 /* ---------- After the result ---------- */
 V.after=()=>`<h1>After the result</h1><div class="grid g2">
@@ -2107,7 +2110,17 @@ document.addEventListener('submit',e=>{
   if(k==='wb'){const ans=[];const sc={};WB.forEach(([d,qs],di)=>{const a=qs.map((_,qi)=>+v['q'+di+'_'+qi]);ans.push(...a);sc[d]=Math.round(a.reduce((x,y)=>x+y,0)/a.length*25)});const total=Math.round(Object.values(sc).reduce((x,y)=>x+y,0)/4);S.coach.wb=S.coach.wb||[];S.coach.wb.push({date:today(),ans,sc,total});toast('Saved')}
   if(k==='exlog'){const g=PG();g.exlog=g.exlog||[];g.exlog.push({id:uid(),d:today(),t:v.t,m:v.m});g.exlog=g.exlog.filter(x=>x.d>=addDays(today(),-60));toast('Recorded 💪')}
   if(k==='pgw0'){const g=PG();g.h=v.h;g.w0=v.w0;toast('Saved')}
-  if(k==='psybook'){v.email=VARVARA.email;const body='Good evening,\n\nI would like to book an appointment.\n\nType: '+v.who+'\nMode: '+v.mode+'\nPreferred days: '+(v.days||'-')+'\nPreferred time: '+(v.hours||'-')+(v.note?'\n\n'+v.note:'')+'\n\n'+(S.profile.name||'')+(S.profile.phone?'\nTel.: '+S.profile.phone:'')+'\n\n(via the Baby O’Clock app)';mailGo(v.email||'','Appointment request'+(S.profile.name?': '+S.profile.name:''),body);return}
+  if(k==='psybook'){S.profile.name=S.profile.name||v.name;S.profile.phone=v.phone||S.profile.phone;S.profile.email=v.from||S.profile.email;save();
+    const btn=$('#psySend');if(btn){btn.disabled=true;btn.textContent='Sending…'}
+    const data={_subject:'Appointment request (Baby O’Clock): '+(v.name||''),_template:'table',_captcha:'false',_replyto:v.from,'Name':v.name,'Email':v.from,'Phone':v.phone||'-','Type':v.who,'Mode':v.mode,'Preferred days':v.days||'-','Preferred time':v.hours||'-','Topic':v.note||'-','Source':'Baby O’Clock app'};
+    fetch('https://formsubmit.co/ajax/'+VARVARA.email,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)}).then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{
+      if(!ok||String(j.success)!=='true')throw new Error(j.message||'fail');
+      S.psyReqs=(S.psyReqs||[]).concat([{t:Date.now(),who:v.who,mode:v.mode}]);save();toast('Request sent ✓');
+      const d=$('#psyDone');if(d)d.innerHTML=`<div class="card soft" style="margin-top:10px"><b>✓ Your request was sent to Varvara.</b><p class="small" style="margin:4px 0 0">She will reply to ${esc(v.from)}${v.phone?' or '+esc(v.phone):''}.</p></div>`;if(btn){btn.textContent='✓ Sent';}
+    }).catch(err=>{if(btn){btn.disabled=false;btn.textContent='📧 Send request'}
+      const body='Good evening,\n\nI would like to book an appointment.\n\nType: '+v.who+'\nMode: '+v.mode+'\nPreferred days: '+(v.days||'-')+'\nPreferred time: '+(v.hours||'-')+(v.note?'\n\n'+v.note:'')+'\n\n'+(v.name||'')+(v.phone?'\nTel.: '+v.phone:'')+'\n\n(via the Baby O’Clock app)';
+      toast('Could not send automatically. Opening your email.');mailGo(VARVARA.email,'Appointment request'+(v.name?': '+v.name:''),body);});
+    return}
   if(k==='vital'){const g=PG();g.vitals=g.vitals||[];if(!v.w&&!v.sys&&!v.glu){toast('Fill in at least one reading');return}g.vitals.push({id:uid(),...v});const fl=vitFlag(v);toast(fl.length?'Saved: see the notification':'Saved');if(fl.some(x=>x[0]==='red'))notify('⚠️ Reading out of range',fl[0][1])}
   if(k==='babyset'){const b=BB();b.born=v.born;b.name=v.name||'';toast('Congratulations! 💜')}
   if(k==='bottle'){if(+v.ml>0)BB().feeds.push({s:Date.now(),e:Date.now(),type:'bottle',ml:+v.ml})}
