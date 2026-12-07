@@ -659,7 +659,7 @@ V.learn=()=>`
   </div>`;
 
 /* ---------- Fertility Psy Coach ---------- */
-const VARVARA={email:'ask.varvara.psy@gmail.com',name:'Varvara Papasideri',role:'Psychologist · Fertility coach',tiktok:'https://www.tiktok.com/@ask.varvara.psy',tiktokH:'@ask.varvara.psy',ig:'https://www.instagram.com/varvara_papasideri/',igH:'@varvara_papasideri'};
+const VARVARA={w3f:'7575f0b1-3327-4a92-8808-05090223c0eb',email:'ask.varvara.psy@gmail.com',name:'Varvara Papasideri',role:'Psychologist · Fertility coach',tiktok:'https://www.tiktok.com/@ask.varvara.psy',tiktokH:'@ask.varvara.psy',ig:'https://www.instagram.com/varvara_papasideri/',igH:'@varvara_papasideri'};
 const TT_IC='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.6V9a7.3 7.3 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>';
 const IG_IC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
 const socialBtns=(cls='')=>`<a class="btn ${cls}" href="${VARVARA.tiktok}" target="_blank" rel="noopener">${TT_IC} TikTok ${VARVARA.tiktokH}</a><a class="btn ${cls}" href="${VARVARA.ig}" target="_blank" rel="noopener">${IG_IC} Instagram ${VARVARA.igH}</a>`;
@@ -2112,8 +2112,8 @@ document.addEventListener('submit',e=>{
   if(k==='pgw0'){const g=PG();g.h=v.h;g.w0=v.w0;toast('Saved')}
   if(k==='psybook'){S.profile.name=S.profile.name||v.name;S.profile.phone=v.phone||S.profile.phone;S.profile.email=v.from||S.profile.email;save();
     const btn=$('#psySend');if(btn){btn.disabled=true;btn.textContent='Sending…'}
-    const data={_subject:'Appointment request (Baby O’Clock): '+(v.name||''),_template:'table',_captcha:'false',_replyto:v.from,'Name':v.name,'Email':v.from,'Phone':v.phone||'-','Type':v.who,'Mode':v.mode,'Preferred days':v.days||'-','Preferred time':v.hours||'-','Topic':v.note||'-','Source':'Baby O’Clock app'};
-    fetch('https://formsubmit.co/ajax/'+VARVARA.email,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)}).then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{
+    const data={access_key:VARVARA.w3f,subject:'Appointment request (Baby O’Clock): '+(v.name||''),from_name:'Baby O’Clock',replyto:v.from,email:v.from,'Name':v.name,'Email':v.from,'Phone':v.phone||'-','Type':v.who,'Mode':v.mode,'Preferred days':v.days||'-','Preferred time':v.hours||'-','Topic':v.note||'-','Source':'Baby O’Clock app'};
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)}).then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{
       if(!ok||String(j.success)!=='true')throw new Error(j.message||'fail');
       S.psyReqs=(S.psyReqs||[]).concat([{t:Date.now(),who:v.who,mode:v.mode}]);save();toast('Request sent ✓');
       const d=$('#psyDone');if(d)d.innerHTML=`<div class="card soft" style="margin-top:10px"><b>✓ Your request was sent to Varvara.</b><p class="small" style="margin:4px 0 0">She will reply to ${esc(v.from)}${v.phone?' or '+esc(v.phone):''}.</p></div>`;if(btn){btn.textContent='✓ Sent';}
