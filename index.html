@@ -2328,7 +2328,7 @@ async function hkFlush(){if(HK_FLUSHING)return;HK_FLUSHING=true;try{const q=hkQu
   else if(q.length){if(hkApply(q)){save();render()}localStorage.removeItem('boc.hkq')}
  }catch(e){console.warn('hk',e)}HK_FLUSHING=false}
 /* ---------- Router ---------- */
-function todoSync(items){S.todos=S.todos||[];let ch=false;items.filter(i=>i.type==='todo'&&i.tid).forEach(i=>{let x=S.todos.find(z=>z.tid===i.tid);
+function todoSync(items){S.todos=S.todos||[];let ch=false;items.filter(i=>i.type==='todo'&&i.tid).sort((a,b)=>(a.created||0)-(b.created||0)).forEach(i=>{let x=S.todos.find(z=>z.tid===i.tid);
   if(i.removed){if(x){S.todos=S.todos.filter(z=>z.tid!==i.tid);ch=true}return}
   if(!x){x={tid:i.tid,hide:false};S.todos.push(x);ch=true}
   const nx={title:i.title,date:i.date||'',dDone:!!i.done,from:i.fromName||''};Object.keys(nx).forEach(k=>{if(x[k]!==nx[k]){x[k]=nx[k];ch=true}});if(x.dDone&&!x.done){x.done=true;ch=true}});
