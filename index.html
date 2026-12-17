@@ -258,7 +258,7 @@ details.ex summary{font-weight:600}
   <div class="acct" id="acct"></div>
 </div></header>
 <main id="app"></main>
-<p class="foot"><a href="#privacy">Πολιτική απορρήτου</a> · <a href="#terms">Όροι χρήσης</a><br>Η εφαρμογή είναι εργαλείο οργάνωσης και ενημέρωσης. Δεν αντικαθιστά τις οδηγίες της κλινικής ή του γιατρού σου. Τα δεδομένα σου τα βλέπεις μόνο εσύ: στη συσκευή σου ή στον λογαριασμό σου, αν συνδεθείς.<br>© 2026 Στυλιανός Σέργιος Χατζηιωάννου. All rights reserved.</p>
+<p class="foot"><a href="#privacy">Πολιτική απορρήτου</a> · <a href="#terms">Όροι χρήσης</a><br>Η εφαρμογή είναι εργαλείο οργάνωσης και ενημέρωσης. Δεν αντικαθιστά τις οδηγίες της κλινικής ή του γιατρού σου. Τα δεδομένα σου τα βλέπεις μόνο εσύ: στη συσκευή σου ή στον λογαριασμό σου, αν συνδεθείς.</p>
 <nav class="tabbar" id="tabbar"></nav>
 <div class="toast" id="toast"></div>
 
@@ -617,7 +617,7 @@ V.scans=()=>{
 
 V.more=()=>{const G=[
  ['🩺 Ο γιατρός μου',[['care','🩺','var(--teal-soft)','Ο γιατρός μου'+(unread()?' ('+unread()+')':''),'Σύνδεση, μηνύματα, πρόγραμμα'],['questions','❓','var(--gold-soft)','Ερωτήσεις','Για το επόμενο ραντεβού'],['report','📧','var(--teal-soft)','Αποστολή σε γιατρό','Γυναικολόγο ή ψυχολόγο'],['clinic','📞','var(--coral-soft)','Κλινική','Επαφές, πότε καλώ'],['files','📷','var(--gold-soft)','Οι εξετάσεις μου','Φωτογραφίες ανά κύκλο']]],
- ['🧪 Θεραπεία & εγκυμοσύνη',[['embryo','🧬','var(--teal-soft)','Τα έμβρυά μου','Από τα ωάρια στις βλαστοκύστες'],['scans','🔍','var(--teal-soft)','Υπερηχογραφήματα','Θυλάκια, ενδομήτριο, E2'],['inject','💉','var(--coral-soft)','Οδηγός ενέσεων','Βήμα βήμα'],['after','🌗','var(--surface2)','Μετά το αποτέλεσμα','Θετικό ή αρνητικό'],['preg','🤰','var(--lilac-soft)','Εγκυμοσύνη','Εβδομάδες, συσπάσεις, κινήσεις'],['baby','👶','var(--coral-soft)','Μετά τον τοκετό','Θηλασμός, διάθεση, εμβόλια'],['learn','🎓','var(--lilac-soft)','Μάθε','Βήματα, λεξικό, μύθοι']]],
+ ['🧪 Θεραπεία & εγκυμοσύνη',[['embryo','🧬','var(--teal-soft)','Τα έμβρυά μου','Από τα ωάρια στις βλαστοκύστες'],['scans','🔍','var(--teal-soft)','Υπερηχογραφήματα','Θυλάκια, ενδομήτριο, E2'],['inject','💉','var(--coral-soft)','Οδηγός ενέσεων','Βήμα βήμα'],['after','🌗','var(--surface2)','Μετά το αποτέλεσμα','Θετικό ή αρνητικό'],['preg','🤰','var(--lilac-soft)','Εγκυμοσύνη','Εβδομάδες, συσπάσεις, κινήσεις'],['baby','👶','var(--coral-soft)','Μετά τον τοκετό','Θηλασμός, διάθεση, εμβόλια'],['vaccines','🛡️','var(--teal-soft)','Οδηγός εμβολίων','Πότε γίνεται το καθένα'],['learn','🎓','var(--lilac-soft)','Μάθε','Βήματα, λεξικό, μύθοι']]],
  ['💗 Το σώμα μου',[['period','🩸','var(--coral-soft)','Περίοδος','Κύκλος, ροή, συμπτώματα'],['diary','📝','var(--coral-soft)','Ημερολόγιο','Συμπτώματα, διάθεση, βάρος'],['body','⌚','var(--teal-soft)','Σώμα & Ανάκαμψη','Ύπνος, HRV, Apple Watch'],['lifestyle','🥗','var(--teal-soft)','Τρόπος ζωής','Διατροφή, άσκηση, ύπνος']]],
  ['🌿 Ψυχολογία & ευεξία',[['blog/psy','📖','var(--lilac-soft)','Blog'+(blogNew()?' ('+blogNew()+' νέα)':''),'Ψυχολογία, μαιευτική, γυναικολογία'],['coach','💞','var(--lilac-soft)','Fertility Psy Coach','Ψυχολογία για εσένα και το ζευγάρι'],['psybook','🗓','var(--lilac-soft)','Ραντεβού ψυχολόγου','Με τη Βαρβάρα Παπασιδέρη'],['wellbeing','📈','var(--lilac-soft)','Check-in ευεξίας','Μία φορά τον μήνα'],['partner','👫','var(--lilac-soft)','Σύντροφος','Μαζί στη θεραπεία']]],
  ['⚙️ Ρυθμίσεις',[['settings','⚙️','var(--surface2)','Ρυθμίσεις','Λογαριασμός, αντίγραφο']]]];
@@ -1447,6 +1447,7 @@ V.preg=()=>{
   </div>
   ${pgToolsGrid(wk)}
   ${pregVitals()}
+  ${pregVaccCard()}
   <div class="grid g2" style="margin-top:16px">
    <div class="card contrCard"><h2>⏱ Μετρητής συσπάσεων</h2>
     ${wk<20?`<p class="muted">Ο μετρητής ενεργοποιείται από τις 20 εβδομάδες. Αν πριν από αυτό έχεις πόνο ή συσπάσεις με αιμορραγία, κάλεσε τον γιατρό σου.</p>`:`
@@ -1497,7 +1498,7 @@ function shareSummary(){
     body:(()=>{const D=BD().days,o={};Object.keys(D).filter(d=>d>=addDays(t,-30)).forEach(d=>{const x=Object.assign({},D[d]);x.rec=recoveryOf(d);x.strain=strainOf(d);o[d]=x});return o})(),
     cycle:S.cycle,meds:S.meds,scans:S.scans.slice(-30),logs,lab:S.lab||null,
     period:{starts:P.starts.slice(-12),ends:P.ends,days:pdays,avgLen:ps.L,avgBleed:ps.B},
-    preg:g.active?{lmp:g.lmp,vitals:(g.vitals||[]).slice(-40),contr:g.contr.filter(c=>c.s>Date.now()-864e5),kicks:g.kicks.slice(-10),cs:(g.cs||[]).filter(x=>x.e).slice(-20),h:g.h||'',w0:g.w0||''}:null,
+    preg:g.active?{vdone:g.vdone||{},lmp:g.lmp,vitals:(g.vitals||[]).slice(-40),contr:g.contr.filter(c=>c.s>Date.now()-864e5),kicks:g.kicks.slice(-10),cs:(g.cs||[]).filter(x=>x.e).slice(-20),h:g.h||'',w0:g.w0||''}:null,
     gyn:S.gyn?{scr:GY().scr.slice(-60),sym:GY().sym.slice(-30),contra:GY().contra,hist:GY().hist,by:GY().by,bse:GY().bse.slice(-6)}:null,
     files:(S.files||[]).map(f=>({title:f.title,cat:f.cat,date:f.date,cycle:f.cycle})),
     todos:(S.todos||[]).map(x=>({tid:x.tid,done:!!x.done,hide:!!x.hide})),
@@ -1724,6 +1725,51 @@ V.negative=()=>`<h1>Όταν το αποτέλεσμα είναι αρνητικ
 /* ---------- Μετρήσεις εγκυμοσύνης ---------- */
 function vitFlag(v){const f=[];if(v.sys&&v.dia){if(+v.sys>=160||+v.dia>=110)f.push(['red','Πολύ υψηλή πίεση: κάλεσε αμέσως τον γιατρό σου ή πήγαινε στο μαιευτήριο.']);else if(+v.sys>=140||+v.dia>=90)f.push(['red','Υψηλή πίεση: κάλεσε σήμερα τον γιατρό σου, ιδίως αν έχεις πονοκέφαλο, διαταραχές όρασης ή πρήξιμο.'])}
   if(v.glu){const g=+v.glu,lim={fast:95,h1:140,h2:120}[v.gt||'fast'];if(g>=lim)f.push(['amber','Σάκχαρο πάνω από τον συνήθη στόχο ('+lim+' mg/dl). Ενημέρωσε τον γιατρό σου.'])}return f}
+/* Εμβόλια: ΕΠΕ Παιδιών & Εφήβων 2026 (Δ1α/Γ.Π.οικ.10774) και Ενηλίκων 2026-2027 (Δ1α/Γ.Π.οικ.51311) */
+const vxSeasonRSV=s=>{const m=parse(s).getMonth();return m>=10||m<=2};
+const vxSeasonFlu=s=>{const d=parse(s),m=d.getMonth();return (m===9&&d.getDate()>=15)||m>=10||m<=2};
+function vxNextFlu(t){const d=parse(t);let y=d.getFullYear();if(d.getMonth()>=9)y++;return y+'-10-15'}
+function pregVacc(){const g=PG();if(!g.lmp)return [];const t=today(),w=days(g.lmp,t),edd=addDays(g.lmp,280),dn=g.vdone||{},out=[];
+  const win=(k,ic,name,a,b,why,late)=>{let st,msg;if(dn[k]){st='done';msg='Έγινε ✓'}else if(w<a){st='wait';const n=Math.ceil((a-w)/7);msg=`Σε ${n} ${n===1?'εβδομάδα':'εβδομάδες'}: από ${fmtL(addDays(g.lmp,a))} έως ${fmtL(addDays(g.lmp,b))}`}else if(w<=b){st='now';msg=`Τώρα! Έως ${fmtL(addDays(g.lmp,b))}`}else{st='late';msg=late}out.push({k,ic,name,st,msg,why})};
+  win('tdap','🛡️','Κοκκύτης (Tdap)',189,258,'Μία δόση σε κάθε εγκυμοσύνη, 27η έως 36η εβδομάδα. Τα αντισώματα περνούν στο μωρό και το προστατεύουν τους πρώτους μήνες.','Πέρασε η προτιμώμενη περίοδος. Ρώτησε τον γιατρό σου: γίνεται και μετά τον τοκετό.');
+  if(vxSeasonRSV(edd))win('rsv','🫁','RSV (αναπνευστικός συγκυτιακός ιός)',224,258,'Ο τοκετός σου πέφτει στην περίοδο του RSV (Νοέμβριος έως Μάρτιος). Μία δόση 32η έως 36η εβδομάδα προστατεύει το μωρό από τη βρογχιολίτιδα.','Πέρασε η περίοδος για το εμβόλιο. Το μωρό θα πάρει προστατευτικό αντίσωμα (nirsevimab) στο μαιευτήριο.');
+  else out.push({k:'rsv',ic:'🫁',name:'RSV (αναπνευστικός συγκυτιακός ιός)',st:'na',msg:'Δεν χρειάζεται για σένα',why:'Το εμβόλιο γίνεται όταν ο τοκετός πέφτει Νοέμβριο έως Μάρτιο. Ο δικός σου τοκετός είναι εκτός αυτής της περιόδου.'});
+  {let st,msg;if(dn.flu){st='done';msg='Έγινε ✓'}else if(vxSeasonFlu(t)){st='now';msg='Τώρα, ιδανικά έως τέλος Νοεμβρίου'}else{const f=vxNextFlu(t);st='wait';msg=f<=edd?`Από ${fmtL(f)}`:`Από ${fmtL(f)}, μετά τον τοκετό (και στον θηλασμό)`}
+   out.push({k:'flu',ic:'🤧',name:'Γρίπη',st,msg,why:'Σε οποιαδήποτε εβδομάδα της εγκυμοσύνης, όταν κυκλοφορεί η γρίπη. Και στη λοχεία ή στον θηλασμό.'})}
+  out.push({k:'covid',ic:'💉',name:'COVID-19',st:dn.covid?'done':'opt',msg:dn.covid?'Έγινε ✓':'Μόνο αν έχεις χρόνιο νόσημα',why:'Συστήνεται σε έγκυες με νοσήματα που αυξάνουν τον κίνδυνο βαριάς νόσου. Ρώτησε τον γιατρό σου.'});
+  return out}
+const VXS={done:['Έγινε','var(--teal-soft)'],now:['Τώρα','var(--coral-soft)'],late:['Ρώτησε τον γιατρό','var(--gold-soft)'],wait:['Αργότερα','var(--surface2)'],na:['Δεν χρειάζεται','var(--surface2)'],opt:['Αν χρειάζεται','var(--surface2)']};
+function pregVaccCard(){const V=pregVacc();if(!V.length)return '';
+  return `<div class="card" style="margin-top:16px"><div class="row between"><h2 style="margin:0">🛡️ Τα εμβόλιά μου στην εγκυμοσύνη</h2><a class="btn ghost sm" href="#vaccines/preg">Όλος ο οδηγός →</a></div><p class="small muted" style="margin:4px 0 10px">Σύμφωνα με την εβδομάδα σου και το Εθνικό Πρόγραμμα Εμβολιασμών.</p><div class="list">${V.map(v=>`<div class="item" style="align-items:flex-start;gap:10px;${v.st==='now'?'border:2px solid var(--coral);':''}${v.st==='done'||v.st==='na'?'opacity:.7;':''}"><span style="font-size:1.5rem">${v.ic}</span><span style="flex:1"><b>${v.name}</b> <span class="pill" style="background:${VXS[v.st][1]};color:var(--ink)">${VXS[v.st][0]}</span><br><b class="small">${v.msg}</b><br><span class="small muted">${v.why}</span>${v.st!=='na'?`<br><button class="btn ${v.st==='done'?'ghost':'alt'} sm" style="margin-top:8px" data-a="vxdone" data-k="${v.k}">${v.st==='done'?'Αναίρεση':'✓ Το έκανα'}</button>`:''}</span></div>`).join('')}</div><p class="small muted" style="margin:10px 0 0">⛔ Δεν γίνονται στην εγκυμοσύνη: MMR (ιλαρά, παρωτίτιδα, ερυθρά), ανεμευλογιά, HPV. Αν δεν έχεις ανοσία στην ερυθρά, το MMR γίνεται πριν φύγεις από το μαιευτήριο.</p></div>`}
+const VX_KIDS=[['Γέννηση','Στο μαιευτήριο',['<b>RSV (nirsevimab, αντίσωμα)</b>: μία δόση πριν την έξοδο για μωρά που γεννιούνται 1 Νοεμβρίου έως 31 Μαρτίου, αν η μητέρα δεν έκανε εμβόλιο RSV στην εγκυμοσύνη.','<b>Ηπατίτιδα Β</b>: δόση γέννησης όταν η μητέρα είναι φορέας ή σε επιλεγμένες περιπτώσεις.','<b>BCG (φυματίωση)</b>: μόνο σε νεογνά υψηλού κινδύνου.']],
+ ['2 μηνών','Πρώτος γύρος',['<b>Εξαδύναμο</b> (διφθερίτιδα, τέτανος, κοκκύτης, πολιομυελίτιδα, Hib, ηπατίτιδα Β), πρώτη δόση','<b>Πνευμονιόκοκκος</b>, πρώτη δόση','<b>Μηνιγγιτιδόκοκκος Β</b>, πρώτη δόση','<b>Ροταϊός</b> (από το στόμα), πρώτη δόση']],
+ ['4 μηνών','Δεύτερος γύρος',['<b>Εξαδύναμο</b>, δεύτερη δόση','<b>Πνευμονιόκοκκος</b>, δεύτερη δόση','<b>Μηνιγγιτιδόκοκκος Β</b>, δεύτερη δόση','<b>Ροταϊός</b>, δεύτερη δόση']],
+ ['6 μηνών','Τρίτος γύρος',['<b>Εξαδύναμο</b>, τρίτη δόση','<b>Ροταϊός</b>, τρίτη δόση μόνο με το σκεύασμα των 3 δόσεων','<b>Γρίπη</b>: κάθε φθινόπωρο από 6 μηνών έως 5 ετών. Την πρώτη χρονιά χρειάζονται 2 δόσεις με απόσταση 4 εβδομάδων.']],
+ ['10 μηνών','',['<b>Μηνιγγιτιδόκοκκος C</b>, 1 δόση']],
+ ['12–15 μηνών','Πρώτα γενέθλια',['<b>Πνευμονιόκοκκος</b>, αναμνηστική δόση στους 12 μήνες','<b>Μηνιγγιτιδόκοκκος Β</b>, αναμνηστική δόση','<b>MMR</b> (ιλαρά, παρωτίτιδα, ερυθρά), πρώτη δόση','<b>Ανεμευλογιά</b>, πρώτη δόση']],
+ ['15–18 μηνών','',['<b>Πενταδύναμο</b> (διφθερίτιδα, τέτανος, κοκκύτης, πολιομυελίτιδα, Hib), αναμνηστική δόση']],
+ ['2–4 ετών','Νήπιο',['<b>MMR</b>, δεύτερη δόση (24–35 μηνών)','<b>Ανεμευλογιά</b>, δεύτερη δόση (24–35 μηνών)','<b>Ηπατίτιδα Α</b>, 2 δόσεις με απόσταση 6 μηνών']],
+ ['4–6 ετών','Πριν το σχολείο',['<b>Τετραδύναμο</b> (διφθερίτιδα, τέτανος, κοκκύτης, πολιομυελίτιδα), αναμνηστική δόση']],
+ ['9–11 ετών','',['<b>HPV</b>, αγόρια και κορίτσια, 2 δόσεις με απόσταση 6–12 μηνών (συμπληρωματικά έως 18 ετών)']],
+ ['11–12 ετών','Εφηβεία',['<b>Tdap</b> (τέτανος, διφθερίτιδα, κοκκύτης), αναμνηστική δόση. Μετά κάθε 10 χρόνια.','<b>Μηνιγγιτιδόκοκκος ACWY</b>, 1 δόση']]];
+const VX_PREG=[['Πριν','Πριν την εγκυμοσύνη',['Έλεγχος αντισωμάτων για την <b>ερυθρά</b>. Αν δεν έχεις ανοσία, εμβόλιο MMR πριν την εγκυμοσύνη.','<b>Ανεμευλογιά</b>: 2 δόσεις αν δεν έχεις περάσει ούτε έχεις εμβολιαστεί.','Μετά από MMR ή ανεμευλογιά, απόφυγε την εγκυμοσύνη για 1 μήνα.']],
+ ['27–36 εβδ.','Κοκκύτης (Tdap)',['Μία δόση <b>σε κάθε εγκυμοσύνη</b>, ακόμα κι αν έχεις κάνει πριν.']],
+ ['32–36 εβδ.','RSV',['Μία δόση όταν ο τοκετός αναμένεται <b>1 Νοεμβρίου έως 31 Μαρτίου</b>. Έτσι το μωρό προστατεύεται από τη γέννησή του.']],
+ ['Φθινόπωρο','Γρίπη',['Σε οποιαδήποτε εβδομάδα, ιδανικά μέσα Οκτωβρίου έως τέλος Νοεμβρίου. Και στη λοχεία ή στον θηλασμό.']],
+ ['Αν χρειάζεται','Άλλα εμβόλια',['<b>COVID-19</b>: αν έχεις χρόνιο νόσημα.','<b>Ηπατίτιδα Α ή Β, μηνιγγιτιδόκοκκος</b>: μόνο σε αυξημένο κίνδυνο.']],
+ ['⛔','Όχι στην εγκυμοσύνη',['<b>MMR και ανεμευλογιά</b> (ζώντα εμβόλια).','<b>HPV</b>: αν μάθεις ότι είσαι έγκυος μετά από δόση, δεν χρειάζεται να κάνεις τίποτα. Το σχήμα ολοκληρώνεται μετά τον τοκετό.']],
+ ['Λοχεία','Μετά τον τοκετό',['Αν δεν έχεις ανοσία στην ερυθρά: <b>MMR πριν την έξοδο από το μαιευτήριο</b>.','<b>Tdap</b> αν δεν έγινε στην εγκυμοσύνη.']]];
+const VX_ADULT=[['Όλοι','Τέτανος, διφθερίτιδα, κοκκύτης',['Μία δόση <b>Tdap στα 18–25</b>, μετά <b>κάθε 10 χρόνια</b>.']],
+ ['Μετά το 1970','MMR',['2 δόσεις συνολικά αν δεν τις έχεις κάνει.']],
+ ['Μετά το 1990','Ανεμευλογιά',['2 δόσεις αν δεν έχεις περάσει ούτε έχεις εμβολιαστεί.']],
+ ['15–45','HPV',['Δωρεάν για 15–18 ετών έως 31/12/2027.','19–45 ετών σε ομάδες κινδύνου, π.χ. πριν ή μετά από κωνοειδή εκτομή του τραχήλου.']],
+ ['60+','Μετά τα 60',['<b>Γρίπη</b> κάθε χρόνο (και σε κάθε ηλικία με χρόνιο νόσημα).','<b>COVID-19</b>, <b>έρπητας ζωστήρας</b> (2 δόσεις), <b>RSV</b> (από 75 ή από 60 με χρόνιο νόσημα), <b>πνευμονιόκοκκος</b> (από 65).']]];
+V.vaccines=()=>{const sub=route().split('/')[1]||(appMode()==='preg'?'preg':'kids');const L={kids:VX_KIDS,preg:VX_PREG,adult:VX_ADULT}[sub]||VX_KIDS;
+  return `<h1>🛡️ Οδηγός εμβολίων</h1><p class="small muted" style="margin-top:-6px">Από το Εθνικό Πρόγραμμα Εμβολιασμών του Υπουργείου Υγείας.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0 14px">${[['kids','👶 Παιδιά'],['preg','🤰 Εγκυμοσύνη'],['adult','👩 Ενήλικες']].map(([k,t])=>`<a class="btn sm ${k===sub?'coral':'alt'}" href="#vaccines/${k}">${t}</a>`).join('')}</div>
+  ${sub==='preg'&&PG().active&&PG().lmp?pregVaccCard():''}
+  <div class="list">${L.map(([b,h,it])=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:10px;align-items:center"><span class="pill" style="background:var(--coral-soft);color:var(--coral)">${b}</span>${h?`<b>${h}</b>`:''}</div><ul class="small" style="margin:8px 0 0;padding-left:20px">${it.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul></div>`).join('')}</div>
+  <p class="small muted">Παιδιά με χρόνια νοσήματα ή που έχασαν δόσεις ακολουθούν ειδικά σχήματα. Ο οδηγός είναι ενημερωτικός και δεν αντικαθιστά τον γιατρό σου.<br>Πηγές: Υπουργείο Υγείας, Εγκύκλιος Δ1α/Γ.Π.οικ.10774 (4/3/2026) και Δ1α/Γ.Π.οικ.51311 (6/11/2026).</p>`};
 function pregVitals(){
   const g=PG();g.vitals=g.vitals||[];const V2=g.vitals.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const last=V2[V2.length-1];const fl=last?vitFlag(last):[];
   return `<div class="card" style="margin-top:16px"><h2>📋 Μετρήσεις</h2>
@@ -2034,6 +2080,7 @@ document.addEventListener('click',e=>{
   if(a==='kickend'){const k=kickActive();if(k){k.end=Date.now();save();render()}return}
   if(a==='pgfromet2'){const c=S.cycle,g=PG();if(c.transfer){g.lmp=addDays(c.transfer,-(c.stage==='3'?17:19));g.active=true;g.editing=false;save();render();toast('Υπολογίστηκε από την εμβρυομεταφορά')}return}
   if(a==='pgedit'){PG().editing=!PG().editing;save();render();window.scrollTo(0,0);return}
+  if(a==='vxdone'){const g=PG();g.vdone=g.vdone||{};g.vdone[el.dataset.k]=!g.vdone[el.dataset.k];save();render();return}
   if(a==='pgstop'){if(confirm('Να σταματήσει η παρακολούθηση εγκυμοσύνης; Τα δεδομένα δεν θα διαγραφούν.')){PG().active=false;PG().lmp='';PG().editing=false;save();location.hash='today';render()}return}
   if(a==='pgfromet'){const f=el.closest('form');f.lmp.value=el.dataset.v;f.edd.value='';toast('Υπολογίστηκε από την εμβρυομεταφορά');return}
   if(a==='injlog'||a==='injpick'){const m=el.closest('.modal');S.inj=S.inj||[];S.inj.push({t:Date.now(),zone:el.dataset.z,med:m?m.dataset.med:''});save();if(m)m.remove();toast('Καταγράφηκε: '+(ZONES.find(z=>z[0]===el.dataset.z)||[])[1]);render();return}
