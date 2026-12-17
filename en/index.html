@@ -258,7 +258,7 @@ details.ex summary{font-weight:600}
   <div class="acct" id="acct"></div>
 </div></header>
 <main id="app"></main>
-<p class="foot"><a href="#privacy">Privacy policy</a> · <a href="#terms">Terms of use</a><br>The app is a tool for organisation and information. It does not replace the instructions of your clinic or doctor. Only you see your data: on your device or in your account, if you sign in.<br>© 2026 Stylianos Sergios Chatziioannou. All rights reserved.</p>
+<p class="foot"><a href="#privacy">Privacy policy</a> · <a href="#terms">Terms of use</a><br>The app is a tool for organisation and information. It does not replace the instructions of your clinic or doctor. Only you see your data: on your device or in your account, if you sign in.</p>
 <nav class="tabbar" id="tabbar"></nav>
 <div class="toast" id="toast"></div>
 
@@ -617,7 +617,7 @@ V.scans=()=>{
 
 V.more=()=>{const G=[
  ['🩺 My doctor',[['care','🩺','var(--teal-soft)','My doctor'+(unread()?' ('+unread()+')':''),'Connection, messages, schedule'],['questions','❓','var(--gold-soft)','Questions','For the next appointment'],['report','📧','var(--teal-soft)','Send to doctor','Gynecologist or psychologist'],['clinic','📞','var(--coral-soft)','Clinic','Contacts, when to call'],['files','📷','var(--gold-soft)','My tests','Photos by cycle']]],
- ['🧪 Treatment & pregnancy',[['embryo','🧬','var(--teal-soft)','My embryos','From eggs to blastocysts'],['scans','🔍','var(--teal-soft)','Ultrasounds','Follicles, endometrium, E2'],['inject','💉','var(--coral-soft)','Injection guide','Step by step'],['after','🌗','var(--surface2)','After the result','Positive or negative'],['preg','🤰','var(--lilac-soft)','Pregnancy','Weeks, contractions, movements'],['baby','👶','var(--coral-soft)','After the birth','Breastfeeding, mood, vaccines'],['learn','🎓','var(--lilac-soft)','Learn','Steps, glossary, myths']]],
+ ['🧪 Treatment & pregnancy',[['embryo','🧬','var(--teal-soft)','My embryos','From eggs to blastocysts'],['scans','🔍','var(--teal-soft)','Ultrasounds','Follicles, endometrium, E2'],['inject','💉','var(--coral-soft)','Injection guide','Step by step'],['after','🌗','var(--surface2)','After the result','Positive or negative'],['preg','🤰','var(--lilac-soft)','Pregnancy','Weeks, contractions, movements'],['baby','👶','var(--coral-soft)','After the birth','Breastfeeding, mood, vaccines'],['vaccines','🛡️','var(--teal-soft)','Vaccine guide','When each one is given'],['learn','🎓','var(--lilac-soft)','Learn','Steps, glossary, myths']]],
  ['💗 My body',[['period','🩸','var(--coral-soft)','Period','Cycle, flow, symptoms'],['diary','📝','var(--coral-soft)','Diary','Symptoms, mood, weight'],['body','⌚','var(--teal-soft)','Body & Recovery','Sleep, HRV, Apple Watch'],['lifestyle','🥗','var(--teal-soft)','Lifestyle','Nutrition, exercise, sleep']]],
  ['🌿 Psychology & wellbeing',[['blog/psy','📖','var(--lilac-soft)','Blog'+(blogNew()?' ('+blogNew()+' new)':''),'Psychology, obstetrics, gynaecology'],['coach','💞','var(--lilac-soft)','Fertility Psy Coach','Psychology for you and the couple'],['psybook','🗓','var(--lilac-soft)','Psychologist appointment','With Varvara Papasideri'],['wellbeing','📈','var(--lilac-soft)','Check-in wellbeing','Once a month'],['partner','👫','var(--lilac-soft)','Partner','Together in treatment']]],
  ['⚙️ Settings',[['settings','⚙️','var(--surface2)','Settings','Account, backup']]]];
@@ -1447,6 +1447,7 @@ V.preg=()=>{
   </div>
   ${pgToolsGrid(wk)}
   ${pregVitals()}
+  ${pregVaccCard()}
   <div class="grid g2" style="margin-top:16px">
    <div class="card contrCard"><h2>⏱ Contraction counter</h2>
     ${wk<20?`<p class="muted">The counter turns on from 20 weeks. If before then you have pain or contractions with bleeding, call your doctor.</p>`:`
@@ -1497,7 +1498,7 @@ function shareSummary(){
     body:(()=>{const D=BD().days,o={};Object.keys(D).filter(d=>d>=addDays(t,-30)).forEach(d=>{const x=Object.assign({},D[d]);x.rec=recoveryOf(d);x.strain=strainOf(d);o[d]=x});return o})(),
     cycle:S.cycle,meds:S.meds,scans:S.scans.slice(-30),logs,lab:S.lab||null,
     period:{starts:P.starts.slice(-12),ends:P.ends,days:pdays,avgLen:ps.L,avgBleed:ps.B},
-    preg:g.active?{lmp:g.lmp,vitals:(g.vitals||[]).slice(-40),contr:g.contr.filter(c=>c.s>Date.now()-864e5),kicks:g.kicks.slice(-10),cs:(g.cs||[]).filter(x=>x.e).slice(-20),h:g.h||'',w0:g.w0||''}:null,
+    preg:g.active?{vdone:g.vdone||{},lmp:g.lmp,vitals:(g.vitals||[]).slice(-40),contr:g.contr.filter(c=>c.s>Date.now()-864e5),kicks:g.kicks.slice(-10),cs:(g.cs||[]).filter(x=>x.e).slice(-20),h:g.h||'',w0:g.w0||''}:null,
     gyn:S.gyn?{scr:GY().scr.slice(-60),sym:GY().sym.slice(-30),contra:GY().contra,hist:GY().hist,by:GY().by,bse:GY().bse.slice(-6)}:null,
     files:(S.files||[]).map(f=>({title:f.title,cat:f.cat,date:f.date,cycle:f.cycle})),
     todos:(S.todos||[]).map(x=>({tid:x.tid,done:!!x.done,hide:!!x.hide})),
@@ -1724,6 +1725,51 @@ V.negative=()=>`<h1>When the result is negative</h1>
 /* ---------- Pregnancy readings ---------- */
 function vitFlag(v){const f=[];if(v.sys&&v.dia){if(+v.sys>=160||+v.dia>=110)f.push(['red','Very high blood pressure: call your doctor immediately or go to the maternity unit.']);else if(+v.sys>=140||+v.dia>=90)f.push(['red','High blood pressure: call your doctor today, especially if you have a headache, vision problems or swelling.'])}
   if(v.glu){const g=+v.glu,lim={fast:95,h1:140,h2:120}[v.gt||'fast'];if(g>=lim)f.push(['amber','Glucose above the usual target ('+lim+' mg/dl). Tell your doctor.'])}return f}
+/* Vaccines: Greek national schedules, children 2026 and adults 2026-2027 */
+const vxSeasonRSV=s=>{const m=parse(s).getMonth();return m>=10||m<=2};
+const vxSeasonFlu=s=>{const d=parse(s),m=d.getMonth();return (m===9&&d.getDate()>=15)||m>=10||m<=2};
+function vxNextFlu(t){const d=parse(t);let y=d.getFullYear();if(d.getMonth()>=9)y++;return y+'-10-15'}
+function pregVacc(){const g=PG();if(!g.lmp)return [];const t=today(),w=days(g.lmp,t),edd=addDays(g.lmp,280),dn=g.vdone||{},out=[];
+  const win=(k,ic,name,a,b,why,late)=>{let st,msg;if(dn[k]){st='done';msg='Done ✓'}else if(w<a){st='wait';const n=Math.ceil((a-w)/7);msg=`In ${n} ${n===1?'week':'weeks'}: of ${fmtL(addDays(g.lmp,a))} to ${fmtL(addDays(g.lmp,b))}`}else if(w<=b){st='now';msg=`Now! Until ${fmtL(addDays(g.lmp,b))}`}else{st='late';msg=late}out.push({k,ic,name,st,msg,why})};
+  win('tdap','🛡️','Whooping cough (Tdap)',189,258,'One dose in every pregnancy, weeks 27 to 36. The antibodies pass to your baby and protect them in the first months.','The preferred window has passed. Ask your doctor: it can also be given after the birth.');
+  if(vxSeasonRSV(edd))win('rsv','🫁','RSV (respiratory syncytial virus)',224,258,'Your due date falls in the RSV season (November to March). One dose in weeks 32 to 36 protects your baby from bronchiolitis.','The window for the vaccine has passed. Your baby will get a protective antibody (nirsevimab) at the maternity hospital.');
+  else out.push({k:'rsv',ic:'🫁',name:'RSV (respiratory syncytial virus)',st:'na',msg:'Not needed for you',why:'The vaccine is given when the due date falls between November and March. Your due date is outside this season.'});
+  {let st,msg;if(dn.flu){st='done';msg='Done ✓'}else if(vxSeasonFlu(t)){st='now';msg='Now, ideally by the end of November'}else{const f=vxNextFlu(t);st='wait';msg=f<=edd?`From ${fmtL(f)}`:`From ${fmtL(f)}, after the birth (also while breastfeeding)`}
+   out.push({k:'flu',ic:'🤧',name:'Flu',st,msg,why:'In any week of pregnancy, during flu season. Also after the birth or while breastfeeding.'})}
+  out.push({k:'covid',ic:'💉',name:'COVID-19',st:dn.covid?'done':'opt',msg:dn.covid?'Done ✓':'Only if you have a chronic condition',why:'Recommended for pregnant women with conditions that raise the risk of severe illness. Ask your doctor.'});
+  return out}
+const VXS={done:['Done','var(--teal-soft)'],now:['Now','var(--coral-soft)'],late:['Ask your doctor','var(--gold-soft)'],wait:['Later','var(--surface2)'],na:['Not needed','var(--surface2)'],opt:['If needed','var(--surface2)']};
+function pregVaccCard(){const V=pregVacc();if(!V.length)return '';
+  return `<div class="card" style="margin-top:16px"><div class="row between"><h2 style="margin:0">🛡️ My pregnancy vaccines</h2><a class="btn ghost sm" href="#vaccines/preg">Full guide →</a></div><p class="small muted" style="margin:4px 0 10px">Based on your week and the Greek National Immunisation Programme.</p><div class="list">${V.map(v=>`<div class="item" style="align-items:flex-start;gap:10px;${v.st==='now'?'border:2px solid var(--coral);':''}${v.st==='done'||v.st==='na'?'opacity:.7;':''}"><span style="font-size:1.5rem">${v.ic}</span><span style="flex:1"><b>${v.name}</b> <span class="pill" style="background:${VXS[v.st][1]};color:var(--ink)">${VXS[v.st][0]}</span><br><b class="small">${v.msg}</b><br><span class="small muted">${v.why}</span>${v.st!=='na'?`<br><button class="btn ${v.st==='done'?'ghost':'alt'} sm" style="margin-top:8px" data-a="vxdone" data-k="${v.k}">${v.st==='done'?'Undo':'✓ I had it'}</button>`:''}</span></div>`).join('')}</div><p class="small muted" style="margin:10px 0 0">⛔ Not given in pregnancy: MMR (measles, mumps, rubella), chickenpox, HPV. If you are not immune to rubella, MMR is given before you leave the maternity hospital.</p></div>`}
+const VX_KIDS=[['Birth','At the maternity hospital',['<b>RSV (nirsevimab, antibody)</b>: one dose before discharge for babies born 1 November to 31 March, if the mother did not have the RSV vaccine in pregnancy.','<b>Hepatitis B</b>: birth dose when the mother is a carrier, or in selected cases.','<b>BCG (tuberculosis)</b>: only for high-risk newborns.']],
+ ['2 months','First round',['<b>6-in-1 vaccine</b> (diphtheria, tetanus, whooping cough, polio, Hib, hepatitis B), first dose','<b>Pneumococcus</b>, first dose','<b>Meningococcus B</b>, first dose','<b>Rotavirus</b> (by mouth), first dose']],
+ ['4 months','Second round',['<b>6-in-1 vaccine</b>, second dose','<b>Pneumococcus</b>, second dose','<b>Meningococcus B</b>, second dose','<b>Rotavirus</b>, second dose']],
+ ['6 months','Third round',['<b>6-in-1 vaccine</b>, third dose','<b>Rotavirus</b>, third dose only with the 3-dose product','<b>Flu</b>: every autumn from 6 months to 5 years. The first year needs 2 doses 4 weeks apart.']],
+ ['10 months','',['<b>Meningococcus C</b>, 1 dose']],
+ ['12–15 months','First birthday',['<b>Pneumococcus</b>, booster at 12 months','<b>Meningococcus B</b>, booster','<b>MMR</b> (measles, mumps, rubella), first dose','<b>Chickenpox</b>, first dose']],
+ ['15–18 months','',['<b>5-in-1 vaccine</b> (diphtheria, tetanus, whooping cough, polio, Hib), booster']],
+ ['2–4 years','Toddler',['<b>MMR</b>, second dose (24–35 months)','<b>Chickenpox</b>, second dose (24–35 months)','<b>Hepatitis A</b>, 2 doses 6 months apart']],
+ ['4–6 years','Before school',['<b>4-in-1 vaccine</b> (diphtheria, tetanus, whooping cough, polio), booster']],
+ ['9–11 years','',['<b>HPV</b>, boys and girls, 2 doses 6–12 months apart (catch-up up to age 18)']],
+ ['11–12 years','Adolescence',['<b>Tdap</b> (tetanus, diphtheria, whooping cough), booster. Then every 10 years.','<b>Meningococcus ACWY</b>, 1 dose']]];
+const VX_PREG=[['Before','Before pregnancy',['Antibody test for <b>rubella</b>. If you are not immune, MMR vaccine before pregnancy.','<b>Chickenpox</b>: 2 doses if you have not had it or been vaccinated.','After MMR or chickenpox vaccine, avoid pregnancy for 1 month.']],
+ ['27–36 wk','Whooping cough (Tdap)',['One dose <b>in every pregnancy</b>, even if you had it before.']],
+ ['32–36 wk','RSV',['One dose when the due date is <b>1 November to 31 March</b>. This protects your baby from birth.']],
+ ['Autumn','Flu',['In any week, ideally mid-October to end of November. Also after the birth or while breastfeeding.']],
+ ['If needed','Other vaccines',['<b>COVID-19</b>: if you have a chronic condition.','<b>Hepatitis A or B, meningococcus</b>: only at increased risk.']],
+ ['⛔','Not in pregnancy',['<b>MMR and chickenpox</b> (live vaccines).','<b>HPV</b>: if you find out you are pregnant after a dose, you do not need to do anything. The course is completed after the birth.']],
+ ['After birth','After the birth',['If you are not immune to rubella: <b>MMR before leaving the maternity hospital</b>.','<b>Tdap</b> if not given in pregnancy.']]];
+const VX_ADULT=[['Everyone','Tetanus, diphtheria, whooping cough',['One dose <b>Tdap at 18–25</b>, then <b>every 10 years</b>.']],
+ ['Born after 1970','MMR',['2 doses in total if you have not had them.']],
+ ['Born after 1990','Chickenpox',['2 doses if you have not had it or been vaccinated.']],
+ ['15–45','HPV',['Free for ages 15–18 until 31/12/2027.','19–45 years in risk groups, e.g. before or after a cervical cone biopsy.']],
+ ['60+','After 60',['<b>Flu</b> every year (and at any age with a chronic condition).','<b>COVID-19</b>, <b>shingles</b> (2 doses), <b>RSV</b> (from 75, or from 60 with a chronic condition), <b>pneumococcus</b> (from 65).']]];
+V.vaccines=()=>{const sub=route().split('/')[1]||(appMode()==='preg'?'preg':'kids');const L={kids:VX_KIDS,preg:VX_PREG,adult:VX_ADULT}[sub]||VX_KIDS;
+  return `<h1>🛡️ Vaccine guide</h1><p class="small muted" style="margin-top:-6px">From the Greek Ministry of Health National Immunisation Programme.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0 14px">${[['kids','👶 Children'],['preg','🤰 Pregnancy'],['adult','👩 Adults']].map(([k,t])=>`<a class="btn sm ${k===sub?'coral':'alt'}" href="#vaccines/${k}">${t}</a>`).join('')}</div>
+  ${sub==='preg'&&PG().active&&PG().lmp?pregVaccCard():''}
+  <div class="list">${L.map(([b,h,it])=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:10px;align-items:center"><span class="pill" style="background:var(--coral-soft);color:var(--coral)">${b}</span>${h?`<b>${h}</b>`:''}</div><ul class="small" style="margin:8px 0 0;padding-left:20px">${it.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul></div>`).join('')}</div>
+  <p class="small muted">Children with chronic conditions or missed doses follow special schedules. This guide is for information and does not replace your doctor.<br>Sources: Greek Ministry of Health, circulars D1a/GP.oik.10774 (4/3/2026) and D1a/GP.oik.51311 (6/11/2026).</p>`};
 function pregVitals(){
   const g=PG();g.vitals=g.vitals||[];const V2=g.vitals.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const last=V2[V2.length-1];const fl=last?vitFlag(last):[];
   return `<div class="card" style="margin-top:16px"><h2>📋 Readings</h2>
@@ -2034,6 +2080,7 @@ document.addEventListener('click',e=>{
   if(a==='kickend'){const k=kickActive();if(k){k.end=Date.now();save();render()}return}
   if(a==='pgfromet2'){const c=S.cycle,g=PG();if(c.transfer){g.lmp=addDays(c.transfer,-(c.stage==='3'?17:19));g.active=true;g.editing=false;save();render();toast('Calculated from the embryo transfer')}return}
   if(a==='pgedit'){PG().editing=!PG().editing;save();render();window.scrollTo(0,0);return}
+  if(a==='vxdone'){const g=PG();g.vdone=g.vdone||{};g.vdone[el.dataset.k]=!g.vdone[el.dataset.k];save();render();return}
   if(a==='pgstop'){if(confirm('Stop pregnancy tracking? The data will not be deleted.')){PG().active=false;PG().lmp='';PG().editing=false;save();location.hash='today';render()}return}
   if(a==='pgfromet'){const f=el.closest('form');f.lmp.value=el.dataset.v;f.edd.value='';toast('Calculated from the embryo transfer');return}
   if(a==='injlog'||a==='injpick'){const m=el.closest('.modal');S.inj=S.inj||[];S.inj.push({t:Date.now(),zone:el.dataset.z,med:m?m.dataset.med:''});save();if(m)m.remove();toast('Recorded: '+(ZONES.find(z=>z[0]===el.dataset.z)||[])[1]);render();return}
